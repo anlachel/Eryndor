@@ -65,10 +65,10 @@ function charge(ch,C){ // figura centrada en (0,0), caja aprox. 40x40
   case 'bow': return `<g transform="rotate(25)">`+line('M-7,-19 C18,-9 18,9 -7,19',4.6)+`<path d="M-7,-19 V19" fill="none" stroke="${INK}" stroke-width="1.4"/></g>`;
   case 'tusk': return `<path d="M-12,-18 C-14,4 -2,16 17,13 C6,6 4,-6 4,-18 Z" ${f}/>`;
   case 'paw': return `<ellipse cx="0" cy="8" rx="11" ry="8.5" ${f}/>`+[[-13,-2,-18],[-5,-11,-6],[5,-11,6],[13,-2,18]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="4" ry="5.6" transform="rotate(${r} ${x} ${y})" ${f}/>`).join('');
-  case 'antlers': { // cornamenta de ciervo: dos varas con luchaderas y puntas
-    const seg=[['M2,17 C4,9 13,7 13,-3 C13,-10 9,-14 9,-21',4.6],['M6,10 C10,10 13,7 15.5,2',2.8],['M12.5,0 C16,-1 18,-5 19,-10',2.8],['M12,-8 C15,-10 17,-14 17.5,-19',2.6],['M9.5,-15 C11.5,-18 14,-20 15.5,-23',2.4]];
-    const half=seg.map(s=>`<path d="${s[0]}" fill="none" stroke="${INK}" stroke-width="${s[1]+3}" stroke-linecap="round"/>`).join('')+seg.map(s=>`<path d="${s[0]}" fill="none" stroke="${C}" stroke-width="${s[1]}" stroke-linecap="round"/>`).join('');
-    return `<g>${half}</g><g transform="scale(-1,1)">${half}</g><path d="M-7,20 C-7,12 -3.5,10 0,10 C3.5,10 7,12 7,20 Z" ${f}/><path d="M-2.5,15 H2.5" stroke="${D}" stroke-width="1" opacity=".7"/>`; }
+  case 'antlers': { // cornamenta: primero todos los contornos y luego el relleno, sin bordes internos
+    const seg=['M0,19 C0,10 -6,6 -9,-4 C-11,-10 -11,-14 -11,-19','M-6,4 L-16,-2','M-10,-8 L-17,-12'];
+    const half=seg.map(d=>`<path d="${d}" fill="none" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/>`).join('')+seg.map(d=>`<path d="${d}" fill="none" stroke="${C}" stroke-width="3.4" stroke-linecap="round"/>`).join('');
+    return `<g>${half}</g><g transform="scale(-1,1)">${half}</g>`; }
   case 'mushroom': return `<path d="M-7,2 V15 C-7,19 7,19 7,15 V2 Z" ${f}/><path d="M-18,3 C-18,-11 -9,-18 0,-18 C9,-18 18,-11 18,3 Z" ${f}/><circle cx="-7" cy="-6" r="2.6" fill="${INK}" fill-opacity=".45"/><circle cx="4" cy="-10" r="2.2" fill="${INK}" fill-opacity=".45"/><circle cx="9" cy="-2" r="2.4" fill="${INK}" fill-opacity=".45"/>`;
   case 'leaf': return `<path d="M0,-19 C15,-8 15,8 0,16 C-15,8 -15,-8 0,-19 Z" ${f}/><path d="M0,-12 V20 M0,-4 L-7,-9 M0,3 L-8,-2 M0,-4 L7,-9 M0,3 L8,-2" fill="none" stroke="${INK}" stroke-width="1.2" stroke-linecap="round"/>`;
   case 'acorn': return `<path d="M-10,-2 C-10,10 -4,16 0,19 C4,16 10,10 10,-2 Z" ${f}/><path d="M-12,-1 C-12,-13 12,-13 12,-1 Z" ${f}/><path d="M0,-11 C0,-15 1,-17 3,-18" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`;
