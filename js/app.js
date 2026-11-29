@@ -195,6 +195,13 @@ ${video('pueblos','Los pueblos de Eryndor')}
 <h2 style="margin-top:2rem">Otras especies</h2>
 <div class="prose"><p>En Eryndor es raro encontrar comunidades de otras especies. Aun así, de vez en cuando se ve a algún individuo suelto: un <strong>infernis</strong>, un <strong>drakon</strong>, un <strong>firbolg</strong>, un <strong>fungril</strong>, un <strong>ribbet</strong>, un <strong>simiah</strong>, un <strong>faun</strong> o una <strong>galapa</strong>.</p>
 <p>Encontrarse con ellos provoca extrañeza, rechazo y, a veces, miedo. No suelen ser aceptados ni bienvenidos allá donde llegan.</p></div>`;
+function pueblosCredos(eid,gob){
+  const gname=id=>{const g=G.find(x=>x.id===id);return g?`<a href="#/religion/${g.id}">${esc(g.name)}</a>`:esc(id)};
+  const rows=[];for(const n of N){const e=((window.CREDOS||{})[n.id]||[]).find(x=>x[0]===eid);if(e)rows.push({n,rs:e[1],gov:gob.some(g=>g.id===n.id)})}
+  if(!rows.length) return '';
+  return `<h2>Religión por nación</h2><p class="muted">Religión mayoritaria de esta etnia en cada nación donde vive.</p>
+  <div class="grid">${rows.map(({n,rs,gov})=>`<div class="card hc">${window.Heraldica&&Heraldica.get(n.id)?`<span class="hthumb">${Heraldica.shield(Heraldica.get(n.id),38)}</span>`:''}<span class="k">${esc(n.cont)}${gov?' · la gobiernan':''}</span><h3><a href="#/naciones/${n.id}">${esc(n.name)}</a></h3><p class="rels">${rs.map(gname).join(' · ')}</p></div>`).join('')}</div>`;
+}
 views.pueblo=id=>{
   const p=P.find(x=>x.id===id); if(!p) return notFound();
   const f=p.fields, rows=[['Piel',f['Color de piel']],['Estatura',f['Estatura']],['Dónde viven',f['Geografía típica']],['Religión',f['Religión']],['Economía',f['Economía']]].filter(r=>r[1]);
@@ -206,7 +213,8 @@ views.pueblo=id=>{
   <div class="prose">${paras(p.intro)}</div>
   ${video('pueblo:'+p.id,'Los '+p.name_short+' en un minuto',true)}
   <dl class="facts">${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
-  ${gob.length?`<h2>Estados que gobiernan</h2><p>${gob.map(n=>`<a href="#/naciones/${n.id}">${esc(n.name)}</a>`).join(' · ')}</p>`:''}`;
+  ${gob.length?`<h2>Estados que gobiernan</h2><p>${gob.map(n=>`<a href="#/naciones/${n.id}">${esc(n.name)}</a>`).join(' · ')}</p>`:''}
+  ${pueblosCredos(p.id,gob)}`;
 };
 
 /* --- naciones --- */
