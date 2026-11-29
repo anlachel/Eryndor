@@ -51,7 +51,12 @@ function charge(ch,C){ // figura centrada en (0,0), caja aprox. 40x40
   case 'book': return `<path d="M0,-12 C-6,-16 -14,-16 -19,-13 V13 C-14,10 -6,10 0,14 Z" ${f}/><path d="M0,-12 C6,-16 14,-16 19,-13 V13 C14,10 6,10 0,14 Z" ${f}/>`;
   case 'oak': return `<rect x="-3" y="4" width="6" height="15" ${f}/><circle cx="-8" cy="2" r="9" ${f}/><circle cx="8" cy="2" r="9" ${f}/><circle cx="0" cy="-8" r="10" ${f}/>`;
   case 'feather': return `<path d="M-14,18 C-18,-4 0,-18 17,-19 C16,-2 6,14 -14,18 Z" ${f}/><path d="M-14,18 L12,-14" fill="none" stroke="${INK}" stroke-width="1.2"/>`;
-  case 'castle': return `<path d="M-20,18 V-4 H-18 V-9 H-15 V-4 H-13 V-9 H-10 V-4 H-9 V18 Z" ${f}/><path d="M20,18 V-4 H18 V-9 H15 V-4 H13 V-9 H10 V-4 H9 V18 Z" ${f}/><path d="M-9,18 V-10 H-8 V-16 H-4 V-10 H-1.5 V-16 H1.5 V-10 H4 V-16 H8 V-10 H9 V18 Z" ${f}/><path d="M-3.5,18 V9 a3.5,3.5 0 0 1 7,0 V18 Z" fill="${INK}"/>`;
+  case 'castle': { // castillo con detalle; los detalles se invierten si la figura es oscura
+    const h=String(C).replace('#',''), lum=h.length===6?(0.299*parseInt(h.slice(0,2),16)+0.587*parseInt(h.slice(2,4),16)+0.114*parseInt(h.slice(4,6),16))/255:1;
+    const D=lum>0.42?INK:'#f2efe4', ln=`fill="none" stroke="${D}" stroke-width="1" stroke-linecap="round"`;
+    return `<path d="M-22,18 V-5 H-20 V-10 H-17 V-5 H-15 V-10 H-12 V-5 H-10 V18 Z" ${f}/><path d="M22,18 V-5 H20 V-10 H17 V-5 H15 V-10 H12 V-5 H10 V18 Z" ${f}/><path d="M-10,18 V-11 H-9 V-18 H-5 V-11 H-2 V-18 H2 V-11 H5 V-18 H9 V-11 H10 V18 Z" ${f}/>`
+      +`<path d="M-22,10 H-10 M10,10 H22 M-10,4 H10 M-10,-3 H10" ${ln} opacity=".55"/><path d="M-16,1 V7 M16,1 V7 M-5,-8 V-3 M5,-8 V-3" ${ln} stroke-width="1.6"/>`
+      +`<path d="M-4.5,18 V8 a4.5,4.5 0 0 1 9,0 V18 Z" fill="${D}"/><path d="M-2.2,18 V6.5 M0,18 V4 M2.2,18 V6.5 M-4.5,11 H4.5 M-4.5,14.5 H4.5" fill="none" stroke="${C}" stroke-width=".8"/>`; }
   case 'helm': return `<path d="M-15,16 V-2 C-15,-14 -8,-19 0,-19 C8,-19 15,-14 15,-2 V16 H9 V8 H-9 V16 Z" ${f}/><rect x="-10" y="-3" width="20" height="5" fill="${INK}"/><circle cx="-11" cy="10" r="1.2" fill="${INK}"/><circle cx="11" cy="10" r="1.2" fill="${INK}"/>`;
   case 'horn': return `<path d="M-16,14 C-19,-6 2,-18 18,-10 L15,1 C4,-5 -5,-1 -10,12 Z" ${f}/><ellipse cx="16.5" cy="-4.5" rx="2.6" ry="6.5" transform="rotate(-25 16.5 -4.5)" ${f}/>`;
   case 'spear': return `<g transform="rotate(35)">`+line('M0,0 V21',3.6)+`<path d="M0,-23 C10,-13 9,-4 0,0 C-9,-4 -10,-13 0,-23 Z" ${f}/><path d="M0,-18 V-4" fill="none" stroke="${INK}" stroke-width="1.1"/></g>`;
