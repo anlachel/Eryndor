@@ -389,7 +389,7 @@ views.mapa.after=(sel)=>{
       l.t.style.display=(l.bw/px>l.t.textContent.length*6.2+8||l.id===selId)?'block':'none'});
     $$('.st',svg).forEach(p=>p.style.strokeWidth=(1*px).toFixed(2));
     geo.forEach(g=>{const z=W/vb.w, minPx=g.k==='t'?13:8, fs=Math.max(g.sz,minPx*px); g.t.setAttribute('x',g.x);g.t.setAttribute('y',g.y);g.t.setAttribute('transform','rotate('+g.r+' '+g.x+' '+g.y+')');
-      g.t.style.fontSize=fs.toFixed(2)+'px'; g.t.style.strokeWidth=(2.5*px).toFixed(2); g.t.style.display=((g.k==='t'&&g.sz>=28&&z>3)||(g.sz<=10&&z<1.8))?'none':''});
+      g.t.style.fontSize=fs.toFixed(2)+'px'; g.t.style.strokeWidth=(2.5*px).toFixed(2); g.t.style.display=((g.k==='t'&&g.sz>=28&&z>3)||(g.sz<=10&&z<(g.sz<=7?3.5:1.8)))?'none':''});
   };
   const zoomAt=(f,cx,cy)=>{ // cx,cy en coordenadas de mapa
     const nw=Math.min(W,Math.max(W/10,vb.w/f)), k=nw/vb.w;
