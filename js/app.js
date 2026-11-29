@@ -145,6 +145,30 @@ views.religion.after=()=>{
 };
 
 
+/* --- dónde se practica cada religión (por etnia y nación) --- */
+const ETNIAS=[['anor','Anor'],['dail','Dail'],['edorianos','Edorianos'],['gatharb','Gatharb'],['halflings','Halflings'],['kaorianos','Kaorianos'],['kelaq','Kelaq'],['kharargun','Kharargun'],['kolvorn','Kolvorn'],['larthalas','Larthalas'],['mozgur','Mozgur'],['phax','Phax'],['shardak','Shar’dak (Katari)'],['smot','Smot'],['yundur','Yundur']];
+const ETN=Object.fromEntries(ETNIAS);
+function credoRows(god){const out=[];for(const n of N){for(const [e,rs] of ((window.CREDOS||{})[n.id]||[])) if(rs.includes(god)) out.push({n,e,shared:rs.length>1});}return out}
+function credoBlock(god){
+  const rows=credoRows(god); if(!rows.length) return `<section class="credos"><h2>Dónde se practica</h2><p class="muted">Ninguna nación conocida la tiene como religión mayoritaria de alguna etnia.</p></section>`;
+  const ets=ETNIAS.filter(([id])=>rows.some(r=>r.e===id));
+  return `<section class="credos" data-god="${god}"><h2>Dónde se practica</h2>
+  <p class="muted">Naciones donde una etnia sigue a esta divinidad como religión mayoritaria.</p>
+  <div class="controls"><label for="cet">Etnia</label><select id="cet"><option value="">Todas las etnias</option>${ets.map(([id,nm])=>`<option value="${id}">${esc(nm)}</option>`).join('')}</select><span class="count" id="ccount"></span></div>
+  <div class="grid" id="clist"></div></section>`;
+}
+function credoAfter(){
+  const box=$('.credos'); const sel=$('#cet'); if(!box||!sel) return;
+  const god=box.dataset.god, rows=credoRows(god);
+  function render(){
+    const e=sel.value, list=rows.filter(r=>!e||r.e===e);
+    const byN=new Map(); list.forEach(r=>{if(!byN.has(r.n.id))byN.set(r.n.id,{n:r.n,es:[]});byN.get(r.n.id).es.push(r)});
+    $('#ccount').textContent=byN.size+(byN.size===1?' nación':' naciones');
+    $('#clist').innerHTML=[...byN.values()].map(({n,es})=>`<a class="card hc" href="#/naciones/${n.id}">${window.Heraldica&&Heraldica.get(n.id)?`<span class="hthumb">${Heraldica.shield(Heraldica.get(n.id),38)}</span>`:''}<span class="k">${esc(n.cont)}</span><h3>${esc(n.name)}</h3><p>${es.map(r=>esc(ETN[r.e]||r.e)+(r.shared?' (junto a otras religiones)':'')).join(' · ')}</p></a>`).join('');
+  }
+  sel.addEventListener('change',render); render();
+}
+
 views.dios=id=>{
   const PR=window.RELIGION.primigenios.map(p=>({id:norm(p.name),name:p.name,pantheon:p.domain,race:'Primigenio · luna '+p.moon,domain:'Primigenio del '+({Orden:'Orden',Caos:'Caos',Elemental:'Elemento'}[p.domain]||p.domain),text:p.text}));
   const pool=PR.some(x=>x.id===id)?PR:G;
@@ -157,6 +181,7 @@ views.dios=id=>{
   <h1>${esc(g.name)}</h1>
   <p class="lead"><strong>${esc(g.domain)}</strong></p>
   <div class="prose"><p>${esc(g.text)}</p></div>
+  ${credoBlock(g.id)}
   <nav class="gnav" aria-label="Otros dioses"><a href="#/religion/${pv.id}">← ${esc(pv.name)}</a><a href="#/religion">Volver a Religión</a><a href="#/religion/${nx.id}">${esc(nx.name)} →</a></nav>
 </article>`;
 };
@@ -432,7 +457,7 @@ function route(){
   let v,after;
   if(!a) v=views.home();
   else if(a==='pueblos'&&b) v=views.pueblo(b);
-  else if(a==='religion'&&b&&(G.some(g=>g.id===b)||window.RELIGION.primigenios.some(p=>norm(p.name)===b))) v=views.dios(b);
+  else if(a==='religion'&&b&&(G.some(g=>g.id===b)||window.RELIGION.primigenios.some(p=>norm(p.name)===b))) {v=views.dios(b);after=credoAfter}
   else if(a==='naciones'&&b){v=views.nacion(b);after=()=>views.nacion.after(b)}
   else if(a==='mapa'){v=views.mapa();after=()=>views.mapa.after(b)}
   else if(views[a]&&['mundo','religion','pueblos','naciones','historia'].includes(a)){v=views[a]();after=views[a].after}

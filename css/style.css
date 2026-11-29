@@ -164,3 +164,5 @@ a.card.god{display:block;text-decoration:none}
 /* enlaces automáticos a fichas */
 a.xref{color:inherit;text-decoration:underline dotted var(--gold);text-underline-offset:3px}
 a.xref:hover{color:var(--gold);text-decoration-style:solid}
+.credos{margin-top:2rem}
+.credos .controls label{font:600 .85rem var(--sans);color:var(--muted,#9aa)}
