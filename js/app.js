@@ -386,6 +386,41 @@ views.mapa.after=(sel)=>{
   apply(); if(sel&&byId[sel]){select(sel,true);setTimeout(()=>$('.mapbox').scrollIntoView({block:'center'}),50)}
 };
 
+
+/* ---------- enlaces automáticos a fichas ---------- */
+const XREF=(()=>{
+  const m=new Map(); const add=(t,h)=>{if(t&&t.length>1&&!m.has(t))m.set(t,h)};
+  P.forEach(p=>{const h='#/pueblos/'+p.id; add(p.name_short,h); add(p.name_short.replace(/’/g,"'"),h)});
+  add('Halfling','#/pueblos/halflings'); add('Katari','#/pueblos/shardak');
+  G.forEach(g=>add(g.name,'#/religion/'+g.id));
+  ((window.RELIGION||{}).primigenios||[]).forEach(p=>add(p.name,'#/religion/'+norm(p.name)));
+  N.forEach(n=>{const h='#/naciones/'+n.id; add(n.name,h); const k=n.name.replace(/^.*? de /,''); if(k!==n.name){add(k,h); add(k.replace(/’/g,"'"),h)}});
+  const terms=[...m.keys()].sort((a,b)=>b.length-a.length).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/['’]/g,"['’]"));
+  const re=new RegExp('(^|[^\\p{L}\\p{N}_])('+terms.join('|')+')(?![\\p{L}\\p{N}_])','gu');
+  const look=t=>m.get(t)||m.get(t.replace(/’/g,"'"))||m.get(t.replace(/'/g,'’'));
+  return {re,look};
+})();
+const XSKIP='a,button,summary,h1,h2,h3,h4,label,select,option,textarea,input,svg,script,style,.eyebrow,.mapbox';
+function linkify(root){
+  if(root.nodeType!==1&&root.nodeType!==11) return;
+  const self=location.hash||'#/', used=new WeakMap(), walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  const nodes=[]; for(let n;n=walker.nextNode();) if(n.nodeValue.trim().length>2) nodes.push(n);
+  for(const tn of nodes){
+    const par=tn.parentElement; if(!par||par.closest(XSKIP)) continue;
+    const blk=par.closest('p,li,dd,td,div')||par; let set=used.get(blk); if(!set){set=new Set([...blk.querySelectorAll('a.xref')].map(a=>a.getAttribute('href')));used.set(blk,set)}
+    const txt=tn.nodeValue; XREF.re.lastIndex=0; let last=0,out=null,mm;
+    while((mm=XREF.re.exec(txt))){
+      const href=XREF.look(mm[2]); if(!href||href===self||set.has(href)) continue;
+      set.add(href); out=out||document.createDocumentFragment();
+      const st=mm.index+mm[1].length; out.append(txt.slice(last,st));
+      const a=document.createElement('a'); a.className='xref'; a.href=href; a.textContent=mm[2]; out.append(a); last=st+mm[2].length;
+    }
+    if(out){out.append(txt.slice(last)); tn.replaceWith(out)}
+  }
+}
+const xobs=new MutationObserver(recs=>{xobs.disconnect(); try{recs.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)linkify(n)}))}finally{xobs.observe(main,{childList:true,subtree:true})}});
+xobs.observe(main,{childList:true,subtree:true});
+
 const notFound=()=>`<h1>No encontrado</h1><p>Esta página no existe. <a href="#/">Volver al inicio</a></p>`;
 
 /* ---------- router ---------- */

@@ -160,3 +160,7 @@ button.btn:hover{border-color:var(--gold)}
 .gnav a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.45rem 1rem;color:var(--text)}
 .gnav a:hover{border-color:var(--gold);color:var(--gold);text-decoration:none}
 a.card.god{display:block;text-decoration:none}
+
+/* enlaces automáticos a fichas */
+a.xref{color:inherit;text-decoration:underline dotted var(--gold);text-underline-offset:3px}
+a.xref:hover{color:var(--gold);text-decoration-style:solid}
