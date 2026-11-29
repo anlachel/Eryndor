@@ -39,10 +39,8 @@ views.home=()=>`
     <p class="lead">Aquí encontrarás lo que un habitante de Eryndor puede saber sobre su mundo.</p>
     <p><a class="btn" href="#/historia" style="display:inline-block;padding:.6rem 1.2rem;border:1px solid var(--gold);border-radius:999px;font:700 .85rem var(--sans);letter-spacing:.08em;text-transform:uppercase">Empezar por la historia</a></p>
   </div>
-  <svg class="sky" viewBox="0 0 400 400" role="img" aria-label="Las tres lunas de Zyralis girando dentro de la Barrera">
+  <svg class="sky" viewBox="0 0 400 400" role="img" aria-label="Las tres lunas de Zyralis en órbita alrededor de Zyralis">
     <defs><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="60%" stop-color="#a58bff" stop-opacity="0"/><stop offset="100%" stop-color="#a58bff" stop-opacity=".35"/></radialGradient></defs>
-    <circle cx="200" cy="200" r="190" fill="url(#g)"/>
-    <circle class="barrier-ring" cx="200" cy="200" r="186" fill="none" stroke="#a58bff" stroke-width="3"/>
     <circle cx="200" cy="200" r="64" fill="none" stroke="#2a2f55"/><circle cx="200" cy="200" r="104" fill="none" stroke="#2a2f55"/><circle cx="200" cy="200" r="144" fill="none" stroke="#2a2f55"/>
     <circle cx="200" cy="200" r="22" fill="#3b6ea8"/><circle cx="193" cy="194" r="9" fill="#5c9a62" opacity=".8"/>
     <g class="orb mixa"><circle cx="264" cy="200" r="11" fill="#ffd27a"/></g>
@@ -73,7 +71,6 @@ ${video('mundo','Zyralis y sus tres lunas')}
 <p class="muted">Mueve el control para ver dónde está cada luna a lo largo de los 260 días entre dos Triples Conjunciones.</p>
 <div class="sim">
   <svg viewBox="0 0 320 320" role="img" aria-label="Posición de las tres lunas alrededor de Zyralis">
-    <circle cx="160" cy="160" r="150" fill="none" stroke="#a58bff" stroke-opacity=".35"/>
     <circle cx="160" cy="160" r="52" fill="none" stroke="#2a2f55"/><circle cx="160" cy="160" r="86" fill="none" stroke="#2a2f55"/><circle cx="160" cy="160" r="120" fill="none" stroke="#2a2f55"/>
     <circle cx="160" cy="160" r="18" fill="#3b6ea8"/><circle cx="154" cy="155" r="7" fill="#5c9a62" opacity=".8"/>
     <line id="sim-ray" x1="160" y1="160" x2="160" y2="10" stroke="#a58bff" stroke-opacity=".0" stroke-dasharray="3 5"/>
