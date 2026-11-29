@@ -39,7 +39,7 @@ views.home=()=>`
     <p class="lead">Aquí encontrarás lo que un habitante de Eryndor puede saber sobre su mundo.</p>
     <p><a class="btn" href="#/historia" style="display:inline-block;padding:.6rem 1.2rem;border:1px solid var(--gold);border-radius:999px;font:700 .85rem var(--sans);letter-spacing:.08em;text-transform:uppercase">Empezar por la historia</a></p>
   </div>
-  <svg class="sky" viewBox="0 0 400 400" role="img" aria-label="Las tres lunas de Zyralis en órbita alrededor de Zyralis">
+  <svg class="sky" viewBox="0 0 400 400" role="img" aria-label="Las tres lunas en órbita alrededor de Zyralis">
     <defs><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="60%" stop-color="#a58bff" stop-opacity="0"/><stop offset="100%" stop-color="#a58bff" stop-opacity=".35"/></radialGradient></defs>
     <circle cx="200" cy="200" r="64" fill="none" stroke="#2a2f55"/><circle cx="200" cy="200" r="104" fill="none" stroke="#2a2f55"/><circle cx="200" cy="200" r="144" fill="none" stroke="#2a2f55"/>
     <circle cx="200" cy="200" r="22" fill="#3b6ea8"/><circle cx="193" cy="194" r="9" fill="#5c9a62" opacity=".8"/>
