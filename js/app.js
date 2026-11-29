@@ -220,12 +220,12 @@ views.pueblo=id=>{
 /* --- naciones --- */
 /* --- tipos de gobierno --- */
 const GOBIERNOS=[
- ['Reino',/^Reino de /,'Monarquía hereditaria','Lo gobierna un rey o una reina con epíteto y numeral dinástico (Rey Hironori III «Mano de Hielo»). Es el título más común y el de los estados más grandes y poderosos (Miroku, Hrual, Bulb). Solo Chy’at y Linesi tienen reina.'],
+ ['Reino',/^Reino de /,'Monarquía hereditaria','Lo gobierna un rey o una reina con epíteto y numeral dinástico (Rey Hironori III «Mano de Hielo»). Es el título más común y el de los estados más grandes y poderosos (Miroku, Ruala, Bulba). Solo Chiat y Linesi tienen reina.'],
  ['Gran Ducado',/^Gran Ducado de /,'Ducado de rango superior','Lo gobierna un Gran Duque, título hereditario por encima del duque y por debajo del rey. Son estados de tamaño medio que se mantienen independientes: Mukon, por ejemplo, forma parte de la Liga del Hielo Marino.'],
- ['Ducado',/^Ducado de /,'Ducado hereditario','Lo gobierna un duque o una duquesa. Suelen ser estados pequeños o de origen derivado: nacidos de la división de un territorio (Ashan se separó de Narn’ak) o entregados a una rama de la familia reinante (Myn’ar respecto a Hrual). Muchos dependen de un vecino mayor que los protege.'],
+ ['Ducado',/^Ducado de /,'Ducado hereditario','Lo gobierna un duque o una duquesa. Suelen ser estados pequeños o de origen derivado: nacidos de la división de un territorio (Ashan se separó de Narnak) o entregados a una rama de la familia reinante (Minar respecto a Ruala). Muchos dependen de un vecino mayor que los protege.'],
  ['Divino Ducado',/^Divino Ducado /,'Teocracia','Es el único estado donde el gobernante es a la vez jefe político y sumo sacerdote: el Duque Divino de Sprineia interpreta la voluntad de Kaelith y toda decisión de gobierno se lee como un mandato suyo.'],
- ['Horda',/^Horda de /,'Jefatura guerrera Mozgur','Estado orco independiente al mando de un Gran Jefe, cuyo título varía según la especialidad de la horda: Gran Anciano en Agekh (justicia de Lupan), Gran Capitán del Mar en Brork (flota). Son pequeñas, surgidas de clanes que se separaron de otras hordas.'],
- ['Hordas Unidas',/^Hordas Unidas de /,'Confederación de hordas','Varias hordas se unen bajo un mando común. En Coskurt (goblins), Khorb y Klilm manda un Gran Conciliador elegido por el concilio de líderes; Coskurt cambia de capital cada dos años y Khorb reúne cuatro religiones. Craglen es la excepción: nació de la unificación forzada de los clanes bajo un Gran Señor de la Guerra.'],
+ ['Horda',/^Horda de /,'Jefatura guerrera Mozgur','Estado orco independiente al mando de un Gran Jefe, cuyo título varía según la especialidad de la horda: Gran Anciano en Agekh (justicia de Lupan), Gran Capitán del Mar en Borok (flota). Son pequeñas, surgidas de clanes que se separaron de otras hordas.'],
+ ['Hordas Unidas',/^Hordas Unidas de /,'Confederación de hordas','Varias hordas se unen bajo un mando común. En Coskurt (goblins), Korob y Kilima manda un Gran Conciliador elegido por el concilio de líderes; Coskurt cambia de capital cada dos años y Korob reúne cuatro religiones. Craglen es la excepción: nació de la unificación forzada de los clanes bajo un Gran Señor de la Guerra.'],
  ['Khanato',/^Khanato de /,'Monarquía imperial Edoriana','Edorium, último resto del Imperio Edoriano, está gobernado por un Khan. Su política gira en torno a recuperar la gloria perdida, y el poder del Khan se apoya en el ejército y en la represión de las rebeliones Phax internas.'],
  ['Triunvirato',/^Triunvirato de /,'Tres líderes de igual rango','Gobiernan juntos tres Grandes Líderes sin jerarquía entre ellos. En Houndia cada uno representa a una tribu Anor y ninguna puede actuar militarmente sin el acuerdo de las otras dos (Pacto de las Tres Llamas). En Yaltukur representan a Kelaq, Yundur y Phax, con el culto a Dus como terreno neutral (Pacto de las Tres Voces).'],
  ['Federación',/^Federación de /,'República federal Halfling','Federación de ciudades gobernada por una Presidenta elegida por los representantes de las ciudades miembro: cada cinco años en Cildan, por votación en una asamblea federal anual en Stilminia. Es el único modelo electivo y democrático de Eryndor.'],
@@ -266,9 +266,10 @@ function heraldPanel(n){
   return `<div class="heraldry" id="heraldry"><figure class="hfig"><div class="hshield">${Heraldica.shield(h)}</div><figcaption><b>Escudo</b><span>${esc(t.escudo)}</span><button class="btn" data-dl="escudo">Descargar SVG</button></figcaption></figure>
   <figure class="hfig"><div class="hflag">${Heraldica.flag(h)}</div><figcaption><b>Bandera</b><span>${esc(t.bandera)}</span><button class="btn" data-dl="bandera">Descargar SVG</button></figcaption></figure></div>`;
 }
+function gentPl(id){const g=(window.GENT||{})[id];if(!g)return '';const pl=/o$/.test(g)?g+'s':/e$/.test(g)?g+'s':g+'es';return 'los '+pl+(/o$/.test(g)?' (f.: '+g.slice(0,-1)+'a)':'')}
 views.nacion=id=>{
   const n=N.find(x=>x.id===id); if(!n) return notFound();
-  const rows=[['Gobierna',n.govEth],['Pueblos',n.eths],['Capital',n.capital],['Religión',n.rel],['Gobernante',n.ruler]].filter(r=>r[1]);
+  const rows=[['Gobierna',n.govEth],['Pueblos',n.eths],['Habitantes',gentPl(n.id)],['Capital',n.capital],['Religión',n.rel],['Gobernante',n.ruler]].filter(r=>r[1]);
   return `<p class="crumb"><a href="#/naciones">Naciones</a> › ${esc(n.name)}</p>
   <p class="eyebrow">${esc(n.loc)}</p><h1>${esc(n.name)}</h1>
   <dl class="facts">${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
