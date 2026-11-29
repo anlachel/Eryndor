@@ -15,7 +15,7 @@ function sym(a){ // contorno simétrico: mitad derecha de eje a eje; [x,y]=líne
 const STY='<style>.secondary{fill:var(--secondary)}.tertiary{fill:var(--tertiary)}.pseudostroke{fill:var(--stroke)}</style>';
 function ext(ch,C){ // figura heráldica externa (Armoria / wappenwiki), recoloreada
   const g=(window.HCARGAS||{})[ch]; if(!g) return null;
-  const sec=ch==='dolphin'?(C===T.argent?T.or:T.argent):(C===T.gules?T.sable:T.gules), ter=(C===T.argent||C===T.or)?T.sable:T.argent;
+  const sec=ch==='grapeBunch2'?T.vert:ch==='dolphin'?(C===T.argent?T.or:T.argent):(C===T.gules?T.sable:T.gules), ter=ch==='grapeBunch2'?T.vert:(C===T.argent||C===T.or)?T.sable:T.argent;
   if(ch==='hatchet'||ch==='axe'){ // la hoja lleva el color de la figura y el mango va en madera
     const wood=C===T.tenne?T.sable:T.tenne;
     return `<svg x="-24" y="-24" width="48" height="48" viewBox="${g.vb}" overflow="visible" style="--secondary:${C};--tertiary:${ter};--stroke:${INK}"><g fill="${wood}" stroke="#000">${g.b}</g></svg>`; }
