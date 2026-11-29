@@ -151,7 +151,7 @@ function shieldInner(h){
 function shield(h,size){
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 122" ${size?`width="${size}" height="${Math.round(size*1.22)}"`:''}>${STY}${shieldInner(h)}</svg>`;
 }
-const AN={hsplit:[[75,25,.7,1],[75,75,.7,2]],vsplit:[[37,50,.9,1],[112,50,.9,2]],diag:[[38,30,.7,1],[112,72,.7,2]],hoist:[[100,50,.95,1]],chief:[[75,66,.72,1]],canton:[[33,27,.82,2],[108,72,.9,1]],border:[[75,50,.95,1]],solid:[[75,50,1.05,1]],vbands3:[[75,52,.78,2]]};
+const AN={hsplit:[[75,25,.7,1],[75,75,.7,2]],vsplit:[[37,50,.9,1],[112,50,.9,2]],diag:[[38,30,.7,1],[112,72,.7,2]],hoist:[[100,50,.95,1]],chief:[[75,66,.72,1]],canton:[[33,27,.82,2],[108,72,.9,1]],border:[[75,50,.95,1]],solid:[[75,50,1.05,1]],vbands3:[[75,52,.78,2]],center:[[75,50,1.2,1]]};
 function flag(h,size){
   const c1=T[h.f1],c2=T[h.f2],c3=T[h.f3], id='hf'+(++uid);
   const R=(x,y,w,hh,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${c}"/>`;
@@ -170,7 +170,7 @@ function flag(h,size){
   }
   let top='';
   if(h.fm==='e') top=`<g transform="translate(75,50) scale(.62) translate(-50,-61)">${shieldInner(h)}</g>`;
-  else { const reg={1:h.f1,2:h.f2}, A=(AN[h.fl]||AN.solid), a=A.find(x=>reg[x[3]]!==h.fc)||A[0];
+  else { const reg={1:h.f1,2:h.f2}, A=(AN[h.fa||h.fl]||AN.solid), a=A.find(x=>reg[x[3]]!==h.fc)||A[0];
     top=`<g transform="translate(${a[0]},${a[1]}) scale(${a[2]})">${charge(h.ch,T[h.fc])}</g>`; }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 154 104" ${size?`width="${size}" height="${Math.round(size*104/154)}"`:''}>${STY}<clipPath id="${id}"><rect width="150" height="100"/></clipPath><g clip-path="url(#${id})">${r}${top}</g><rect width="150" height="100" fill="none" stroke="${INK}" stroke-width="2"/></svg>`;
 }
