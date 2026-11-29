@@ -1,0 +1,417 @@
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const main=$('#main');
+const P=window.PUEBLOS, N=window.NACIONES, G=window.GODS, L=window.LUNAS, H=window.HISTORIA;
+const paras=a=>a.map(t=>`<p>${esc(t)}</p>`).join('');
+
+/* ---------- arte ---------- */
+const ARTE={zyralis:'Zyralis y sus tres lunas',luxia:'Luxia, la luna del orden',ruxo:'Ruxo, la luna del caos',mixa:'Mixa, la luna de la vida',kaelith:'Kaelith, primigenio del orden',anarion:'Anarion, primigenio del caos',nexora:'Nexora, primigenio de lo elemental',furtinos:'Furtinos, dios del azar',tumara:'Tumara, dios de la transformación',artios:'Artios, dios de la creatividad caótica',nuinara:'Nuinara, diosa de la destrucción necesaria',letheon:'Letheon, dios del olvido y la locura',revilos:'Revilos, dios de la revolución',vetolix:'Vetolix, dios del engaño',beyator:'Beyator, dios de la guerra desenfrenada',umtia:'Umtia, diosa de la oscuridad',elora:'Elora, diosa del amor apasionado',zelyra:'Zelyra, diosa del viento',thalas:'Thalas, dios de las montañas y los metales',rynana:'Rynana, diosa de la tierra',limarius:'Limarius, dios de la luz',timetus:'Timetus, dios de los relámpagos y las tormentas',verdilas:'Verdilas, diosa de la naturaleza',rylach:'Rylach, dios del fuego',sevala:'Sevala, diosa de los bosques',bomila:'Bomila, diosa de la sabiduría',golian:'Golian, dios del hielo',ramois:'Ramois, dios de los mares',honia:'Honia, diosa de la armonía',kondia:'Kondia, dios de la diplomacia',wexis:'Wexis, dios de la sanación',aronix:'Aronix, dios de la arquitectura y la creación',fitium:'Fitium, dios del destino',dus:'Dus, dios del silencio y la memoria',caleope:'Caleope, dios de la poesía y las artes ordenadas',mires:'Mires, dios de la muerte natural',lupan:'Lupan, dios de la justicia'};
+const PIMG=new Set(['anor','dail','edorianos','kaorianos','gatharb','gunzirba','kelaq','halflings','kolvorn','larthalas','kharargun','khazadur','mozgur','smot','phax','shardak','yundur']);
+function pimg(id,cls){return PIMG.has(id)?`<img class="art ${cls||''}" src="img/pueblos/${id}.jpg" alt="Retrato de un hombre y una mujer del pueblo ${esc(id)}" loading="lazy" decoding="async" width="1600" height="900">`:''}
+function art(k,cls){return ARTE[k]?`<img class="art ${cls||''}" src="img/arte/${k}.jpg" alt="${esc(ARTE[k])}" loading="lazy" decoding="async" width="1600" height="900">`:''}
+
+/* ---------- vídeo ---------- */
+function video(key,label,small){
+  const id=(window.VIDEOS||{})[key];
+  const cls='video'+(small?' small':'');
+  if(id&&/\.mp4$/i.test(id)) return `<div class="${cls}"><video controls preload="metadata" playsinline poster="${esc(id.replace(/\.mp4$/i,'.jpg'))}" aria-label="${esc(label||'Vídeo')}"><source src="${esc(id)}" type="video/mp4"></video></div>`;
+  if(!id) return '';
+  return `<div class="${cls}" data-yt="${esc(id)}"><button type="button" aria-label="Reproducir vídeo: ${esc(label||'')}"><span class="play">▶</span><span>${esc(label||'Ver vídeo')}</span></button></div>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.video[data-yt] button'); if(!b) return;
+  const box=b.parentElement, id=box.dataset.yt;
+  box.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0" title="Vídeo" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+});
+
+/* ---------- vistas ---------- */
+const views={};
+
+views.home=()=>`
+<section class="hero">
+  <div>
+    <p class="eyebrow">Zyralis · Eryndor</p>
+    <h1>La Barrera de Eryndor</h1>
+    <p class="lead">Hace más de dos mil años, una cortina de luz lila cerró un continente entero al resto del mundo. Desde entonces, sus pueblos viven encerrados con sus rencores, sus dioses y una historia que casi nadie recuerda bien.</p>
+    <p class="lead">Aquí encontrarás lo que un habitante de Eryndor puede saber sobre su mundo.</p>
+    <p><a class="btn" href="#/historia" style="display:inline-block;padding:.6rem 1.2rem;border:1px solid var(--gold);border-radius:999px;font:700 .85rem var(--sans);letter-spacing:.08em;text-transform:uppercase">Empezar por la historia</a></p>
+  </div>
+  <svg class="sky" viewBox="0 0 400 400" role="img" aria-label="Las tres lunas de Zyralis girando dentro de la Barrera">
+    <defs><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="60%" stop-color="#a58bff" stop-opacity="0"/><stop offset="100%" stop-color="#a58bff" stop-opacity=".35"/></radialGradient></defs>
+    <circle cx="200" cy="200" r="190" fill="url(#g)"/>
+    <circle class="barrier-ring" cx="200" cy="200" r="186" fill="none" stroke="#a58bff" stroke-width="3"/>
+    <circle cx="200" cy="200" r="64" fill="none" stroke="#2a2f55"/><circle cx="200" cy="200" r="104" fill="none" stroke="#2a2f55"/><circle cx="200" cy="200" r="144" fill="none" stroke="#2a2f55"/>
+    <circle cx="200" cy="200" r="22" fill="#3b6ea8"/><circle cx="193" cy="194" r="9" fill="#5c9a62" opacity=".8"/>
+    <g class="orb mixa"><circle cx="264" cy="200" r="11" fill="#ffd27a"/></g>
+    <g class="orb luxia"><circle cx="200" cy="96" r="9" fill="#bcd2ff"/></g>
+    <g class="orb ruxo"><circle cx="56" cy="200" r="7" fill="#ff7a5c"/></g>
+  </svg>
+</section>
+${video('inicio','Eryndor en pocos minutos')}
+<h2>Explora</h2>
+<div class="grid">
+  <a class="card" href="#/mundo"><span class="k">Cosmos</span><h3>El Mundo</h3><p>Zyralis, sus tres lunas, las mareas y la Triple Conjunción.</p></a>
+  <a class="card" href="#/religion"><span class="k">${G.length} dioses conocidos</span><h3>Religión</h3><p>Orden, Caos y Elementos: los dioses que caminan entre los mortales.</p></a>
+  <a class="card" href="#/pueblos"><span class="k">${P.length} pueblos</span><h3>Pueblos</h3><p>Humanos, elfos, enanos, orcos, goblins, katari, faerie, gigantes…</p></a>
+  <a class="card" href="#/naciones"><span class="k">${N.length} estados</span><h3>Naciones</h3><p>Reinos, ducados, hordas y federaciones de Dirianur y Numaria.</p></a>
+  <a class="card" href="#/mapa"><span class="k">Dirianur y Numaria</span><h3>Mapa</h3><p>El continente, sus biomas y la capital de cada estado.</p></a>
+  <a class="card" href="#/historia"><span class="k">Cronología</span><h3>Historia</h3><p>De las grandes llegadas a la noche en que se levantó la Barrera.</p></a>
+</div>`;
+
+/* --- mundo --- */
+views.mundo=()=>`
+<p class="eyebrow">Cosmos</p><h1>El Mundo de Zyralis</h1>
+<div class="prose lead">${paras(window.MUNDO.intro)}</div>
+${art('zyralis','wide')}
+${video('mundo','Zyralis y sus tres lunas')}
+<h2>Las tres lunas</h2>
+<div class="grid">${L.map(m=>`<div class="card">${art(m.id)}<span class="k"><span class="moon-dot" style="background:${m.color}"></span>${esc(m.domain)} · ${esc(m.god)}</span><h3>${esc(m.name)}</h3><p><strong>Ciclo:</strong> ${esc(m.periodText)}</p><p>${esc(m.look)}</p><p>${esc(m.text)}</p></div>`).join('')}</div>
+<h2>El cielo de Zyralis</h2>
+<p class="muted">Mueve el control para ver dónde está cada luna a lo largo de los 260 días entre dos Triples Conjunciones.</p>
+<div class="sim">
+  <svg viewBox="0 0 320 320" role="img" aria-label="Posición de las tres lunas alrededor de Zyralis">
+    <circle cx="160" cy="160" r="150" fill="none" stroke="#a58bff" stroke-opacity=".35"/>
+    <circle cx="160" cy="160" r="52" fill="none" stroke="#2a2f55"/><circle cx="160" cy="160" r="86" fill="none" stroke="#2a2f55"/><circle cx="160" cy="160" r="120" fill="none" stroke="#2a2f55"/>
+    <circle cx="160" cy="160" r="18" fill="#3b6ea8"/><circle cx="154" cy="155" r="7" fill="#5c9a62" opacity=".8"/>
+    <line id="sim-ray" x1="160" y1="160" x2="160" y2="10" stroke="#a58bff" stroke-opacity=".0" stroke-dasharray="3 5"/>
+    <circle id="m-mixa" r="10" fill="#ffd27a"/><circle id="m-luxia" r="8" fill="#bcd2ff"/><circle id="m-ruxo" r="6.5" fill="#ff7a5c"/>
+  </svg>
+  <div class="read">
+    <label for="day"><strong>Día <span id="dayv">0</span></strong> de 260</label>
+    <input id="day" type="range" min="0" max="260" step="0.5" value="0">
+    <p style="margin:.6rem 0"><button class="btn" id="play">▶ Reproducir</button> <button class="btn" id="tc">Ir a Triple Conjunción</button></p>
+    <div id="phases" class="muted"></div>
+    <span class="flag" id="flag">✦ Triple Conjunción</span>
+  </div>
+</div>
+<h2>Mareas y costas</h2><div class="prose">${paras(window.MUNDO.mareas)}</div>
+<h2>La Triple Conjunción</h2><div class="prose"><p>${esc(window.MUNDO.conjuncion)}</p></div>`;
+views.mundo.after=()=>{
+  const R={mixa:52,luxia:86,ruxo:120}, per=Object.fromEntries(L.map(m=>[m.id,m.period]));
+  const inp=$('#day'),dv=$('#dayv'),flag=$('#flag'),ph=$('#phases'); let timer=null;
+  function draw(){
+    const t=+inp.value; dv.textContent=t%1?t.toFixed(1):t;
+    const ang={};
+    for(const id in R){
+      const a=2*Math.PI*(t/per[id]); ang[id]=((a%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+      const m=$('#m-'+id); m.setAttribute('cx',160+R[id]*Math.sin(a)); m.setAttribute('cy',160-R[id]*Math.cos(a));
+    }
+    const near=(a,b)=>{let d=Math.abs(a-b)%(2*Math.PI); return Math.min(d,2*Math.PI-d)};
+    const tri=near(ang.mixa,ang.luxia)<0.2&&near(ang.luxia,ang.ruxo)<0.2&&near(ang.mixa,ang.ruxo)<0.2;
+    flag.classList.toggle('on',tri);
+    ph.innerHTML=L.map(m=>`<span class="moon-dot" style="background:${m.color}"></span>${m.name}: ${Math.round(ang[m.id]*180/Math.PI)}°`).join(' &nbsp; ');
+  }
+  inp.addEventListener('input',draw);
+  $('#play').onclick=e=>{
+    if(timer){clearInterval(timer);timer=null;e.target.textContent='▶ Reproducir';return}
+    e.target.textContent='❚❚ Pausar';
+    timer=setInterval(()=>{let v=+inp.value+1;if(v>260)v=0;inp.value=v;draw()},120);
+    window._simTimer=timer;
+  };
+  $('#tc').onclick=()=>{inp.value=0;draw()};
+  draw();
+};
+
+/* --- religión --- */
+let godFilter={p:'Todos',q:''}, godScroll=0, godBack=false, godLast='';
+views.religion=()=>`
+<p class="eyebrow">Fe y cosmos</p><h1>Religión</h1>
+<div class="prose lead">${paras(window.RELIGION.intro)}</div>
+${video('religion','Los dioses de Zyralis')}
+<h2>Los tres primigenios</h2>
+<div class="grid">${window.RELIGION.primigenios.map(p=>`<a class="card god" href="#/religion/${norm(p.name)}">${art(norm(p.name))}<span class="k"><span class="tag t-${norm(p.domain)}">${esc(p.domain)}</span> · luna ${esc(p.moon)}</span><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p><p class="muted" style="font:.8rem var(--sans)">Ver ficha completa →</p></a>`).join('')}</div>
+<h2>Los treinta dioses menores conocidos</h2>
+<div class="controls">
+  <input type="search" id="gq" placeholder="Buscar dios, dominio o raza…" aria-label="Buscar dioses">
+  ${['Todos','Orden','Caos','Elemental'].map(p=>`<button class="chip" data-p="${p}" aria-pressed="${p===godFilter.p}">${p}</button>`).join('')}
+  <span class="count" id="gcount"></span>
+</div>
+<div class="grid" id="glist"></div>`;
+views.religion.after=()=>{
+  function render(){
+    const q=norm(godFilter.q);
+    const list=G.filter(g=>(godFilter.p==='Todos'||g.pantheon===godFilter.p)&&(!q||norm(g.name+' '+g.domain+' '+g.race).includes(q)));
+    $('#gcount').textContent=list.length+' de '+G.length;
+    $('#glist').innerHTML=list.map(g=>`<a class="card god" data-id="${g.id}" href="#/religion/${g.id}">${art(g.id)}<span class="k"><span class="tag t-${norm(g.pantheon)}">${g.pantheon}</span> · ${esc(g.race)}</span><h3>${esc(g.name)}</h3><p><strong>${esc(g.domain)}</strong></p><p class="muted" style="font:.8rem var(--sans)">Ver ficha completa →</p></a>`).join('')||'<p class="muted">Ningún dios coincide.</p>';
+  }
+  $('#gq').value=godFilter.q;
+  $('#gq').addEventListener('input',e=>{godFilter.q=e.target.value;render()});
+  $$('.chip[data-p]').forEach(c=>c.onclick=()=>{godFilter.p=c.dataset.p;$$('.chip[data-p]').forEach(x=>x.setAttribute('aria-pressed',x===c));render()});
+  $('#glist').addEventListener('click',e=>{{const c=e.target.closest('.god');if(c)godLast=c.dataset.id||c.getAttribute('href').split('/').pop()}});
+  render();
+};
+
+
+views.dios=id=>{
+  const PR=window.RELIGION.primigenios.map(p=>({id:norm(p.name),name:p.name,pantheon:p.domain,race:'Primigenio · luna '+p.moon,domain:'Primigenio del '+({Orden:'Orden',Caos:'Caos',Elemental:'Elemento'}[p.domain]||p.domain),text:p.text}));
+  const pool=PR.some(x=>x.id===id)?PR:G;
+  const i=pool.findIndex(g=>g.id===id); if(i<0) return notFound();
+  const g=pool[i], pv=pool[(i+pool.length-1)%pool.length], nx=pool[(i+1)%pool.length];
+  return `<p class="crumbs"><a href="#/religion">Religión</a> › ${esc(g.name)}</p>
+<article class="gpage">
+  ${ARTE[g.id]?`<a class="gfull" href="img/arte/${g.id}.jpg" target="_blank" rel="noopener" title="Abrir la imagen a tamaño completo"><img class="art" src="img/arte/${g.id}.jpg" alt="${esc(ARTE[g.id])}" width="1600" height="900" decoding="async"></a>`:''}
+  <p class="eyebrow"><span class="tag t-${norm(g.pantheon)}">${g.pantheon}</span> · ${esc(g.race)}</p>
+  <h1>${esc(g.name)}</h1>
+  <p class="lead"><strong>${esc(g.domain)}</strong></p>
+  <div class="prose"><p>${esc(g.text)}</p></div>
+  <nav class="gnav" aria-label="Otros dioses"><a href="#/religion/${pv.id}">← ${esc(pv.name)}</a><a href="#/religion">Volver a Religión</a><a href="#/religion/${nx.id}">${esc(nx.name)} →</a></nav>
+</article>`;
+};
+
+/* --- pueblos --- */
+views.pueblos=()=>`
+<p class="eyebrow">Gentes de Eryndor</p><h1>Pueblos</h1>
+<p class="lead prose">Diecisiete pueblos comparten Eryndor, algunos nacidos en él y otros llegados hace más de mil años. Todos llevan siglos viviendo bajo la misma Barrera.</p>
+${video('pueblos','Los pueblos de Eryndor')}
+<div class="grid" style="margin-top:1rem">${P.map(p=>`<a class="card" href="#/pueblos/${p.id}">${pimg(p.id)}<span class="k">${esc(p.kind)}</span><h3>${esc(p.name_short)}</h3><p><em>${esc(p.epithet)}</em></p></a>`).join('')}</div>
+<h2 style="margin-top:2rem">Otras especies</h2>
+<div class="prose"><p>En Eryndor es raro encontrar comunidades de otras especies. Aun así, de vez en cuando se ve a algún individuo suelto: un <strong>infernis</strong>, un <strong>drakon</strong>, un <strong>firbolg</strong>, un <strong>fungril</strong>, un <strong>ribbet</strong>, un <strong>simiah</strong>, un <strong>faun</strong> o una <strong>galapa</strong>.</p>
+<p>Encontrarse con ellos provoca extrañeza, rechazo y, a veces, miedo. No suelen ser aceptados ni bienvenidos allá donde llegan.</p></div>`;
+views.pueblo=id=>{
+  const p=P.find(x=>x.id===id); if(!p) return notFound();
+  const f=p.fields, rows=[['Piel',f['Color de piel']],['Estatura',f['Estatura']],['Dónde viven',f['Geografía típica']],['Religión',f['Religión']],['Economía',f['Economía']]].filter(r=>r[1]);
+  const gob=N.filter(n=>n.group===(({Dail:'Dail',Anor:'Anor',Edorianos:'Edoriano',Kaorianos:'Kaoriano',Gatharb:'Gatharb',Halflings:'Halfling',Kelaq:'Kelaq',Kharargun:'Kharargun',Kolvorn:'Kolvorn',Larthalas:'Larthalas',Mozgur:'Mozgur',Phax:'Phax','Shar’dak':'Katari',Yundur:'Yundur'})[p.name_short]));
+  return `<p class="crumb"><a href="#/pueblos">Pueblos</a> › ${esc(p.name_short)}</p>
+  <p class="eyebrow">${esc(p.kind)}</p><h1>${esc(p.name_short)}</h1><p class="lead"><em>${esc(p.epithet)}</em></p>
+  ${pimg(p.id,"wide")}
+  <div class="prose">${paras(p.intro)}</div>
+  ${video('pueblo:'+p.id,'Los '+p.name_short+' en un minuto',true)}
+  <dl class="facts">${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+  ${gob.length?`<h2>Estados que gobiernan</h2><p>${gob.map(n=>`<a href="#/naciones/${n.id}">${esc(n.name)}</a>`).join(' · ')}</p>`:''}`;
+};
+
+/* --- naciones --- */
+let nf={c:'Todas',g:'Todas',q:''};
+views.naciones=()=>{
+  const groups=['Todas',...[...new Set(N.map(n=>n.group))].sort()];
+  return `<p class="eyebrow">Mapa político</p><h1>Naciones</h1>
+  <p class="lead prose">Reinos, ducados, hordas, federaciones y triunviratos repartidos entre Dirianur, Numaria y sus islas.</p>
+  <div class="controls">
+    <input type="search" id="nq" placeholder="Buscar estado, capital o gobernante…" aria-label="Buscar naciones">
+    <select id="nc" aria-label="Región">${['Todas','Dirianur','Numaria','Gorma','Yinda'].map(c=>`<option>${c}</option>`).join('')}</select>
+    <select id="ng" aria-label="Pueblo que gobierna">${groups.map(c=>`<option>${c}</option>`).join('')}</select>
+    <span class="count" id="ncount"></span>
+  </div><div class="grid" id="nlist"></div>`;
+};
+views.naciones.after=()=>{
+  function render(){
+    const q=norm(nf.q);
+    const list=N.filter(n=>(nf.c==='Todas'||n.cont===nf.c)&&(nf.g==='Todas'||n.group===nf.g)&&(!q||norm(n.name+' '+n.capital+' '+n.ruler).includes(q)));
+    $('#ncount').textContent=list.length+' de '+N.length;
+    $('#nlist').innerHTML=list.map(n=>`<a class="card hc" href="#/naciones/${n.id}">${window.Heraldica&&Heraldica.get(n.id)?`<span class="hthumb">${Heraldica.shield(Heraldica.get(n.id),38)}</span>`:''}<span class="k">${esc(n.cont)} · ${esc(n.group)}</span><h3>${esc(n.name)}</h3><p>Capital: ${esc(n.capital.split('(')[0].trim())}</p></a>`).join('')||'<p class="muted">Ningún estado coincide.</p>';
+  }
+  $('#nq').value=nf.q;$('#nc').value=nf.c;$('#ng').value=nf.g;
+  $('#nq').oninput=e=>{nf.q=e.target.value;render()};$('#nc').onchange=e=>{nf.c=e.target.value;render()};$('#ng').onchange=e=>{nf.g=e.target.value;render()};
+  render();
+};
+function heraldPanel(n){
+  const h=window.Heraldica&&Heraldica.get(n.id); if(!h) return '';
+  const t=Heraldica.texto(h);
+  return `<div class="heraldry" id="heraldry"><figure class="hfig"><div class="hshield">${Heraldica.shield(h)}</div><figcaption><b>Escudo</b><span>${esc(t.escudo)}</span><button class="btn" data-dl="escudo">Descargar SVG</button></figcaption></figure>
+  <figure class="hfig"><div class="hflag">${Heraldica.flag(h)}</div><figcaption><b>Bandera</b><span>${esc(t.bandera)}</span><button class="btn" data-dl="bandera">Descargar SVG</button></figcaption></figure></div>`;
+}
+views.nacion=id=>{
+  const n=N.find(x=>x.id===id); if(!n) return notFound();
+  const rows=[['Gobierna',n.govEth],['Pueblos',n.eths],['Capital',n.capital],['Religión',n.rel],['Gobernante',n.ruler]].filter(r=>r[1]);
+  return `<p class="crumb"><a href="#/naciones">Naciones</a> › ${esc(n.name)}</p>
+  <p class="eyebrow">${esc(n.loc)}</p><h1>${esc(n.name)}</h1>
+  <dl class="facts">${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
+  ${heraldPanel(n)}
+  <h2>Mapas</h2><div class="nmaps" id="nmaps"><p class="muted">Cargando mapas…</p></div>
+  <p><a class="btn" href="#/mapa/${n.id}" style="display:inline-block;padding:.45rem 1rem;border:1px solid var(--line);border-radius:999px;font:600 .85rem var(--sans)">📍 Ver en el mapa interactivo</a></p>
+  <h2>Historia</h2><div class="prose">${paras(n.history)}</div>
+  ${n.notes?`<h2>Notas</h2><div class="prose"><p>${esc(n.notes)}</p></div>`:''}`;
+};
+
+/* mapas por país: político, biomas, etnias y religiones */
+function loadCapas(cb){ if(window.CAPAS) return cb(); const s=document.createElement('script'); s.src='data/capas.js'; s.onload=cb; document.head.appendChild(s); }
+const bboxOf=d=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const m of d.matchAll(/(-?\d+(?:\.\d+)?)[ ,](-?\d+(?:\.\d+)?)/g)){const x=+m[1],y=+m[2]; if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y;} return {x:x0,y:y0,w:x1-x0,h:y1-y0}};
+const shortName=n=>n.name.replace(/^(Reino|Gran Ducado|Divino Ducado|Ducado|Horda|Hordas Unidas|Tribus Unidas|Triunvirato|Federación|Khanato|Clanes) de /,'');
+views.nacion.after=id=>{
+  const n=N.find(x=>x.id===id), box=$('#nmaps'); if(!n||!box) return;
+  $$('#heraldry [data-dl]').forEach(b=>b.onclick=()=>{const h=Heraldica.get(id), k=b.dataset.dl, svg=k==='escudo'?Heraldica.shield(h):Heraldica.flag(h);
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})); a.download=k+'-'+id+'.svg'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000)});
+  loadCapas(()=>{
+    if(!$('#nmaps')) return;
+    const C=window.CAPAS, M=window.MAPA, me=M.estados.find(e=>e.id===id); if(!me){box.innerHTML='';return}
+    const bb=bboxOf(me.d), asp=4/3; let w=Math.max(bb.w*1.7,90), h=Math.max(bb.h*1.7,90/asp);
+    if(w/h<asp) w=h*asp; else h=w/asp;
+    const vx=Math.max(0,Math.min(M.w-w,bb.x+bb.w/2-w/2)), vy=Math.max(0,Math.min(M.h-h,bb.y+bb.h/2-h/2)), vbs=`${vx.toFixed(1)} ${vy.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`;
+    const px=w/440, ocean='#2f4f80';
+    const dim=`<path d="M0,0H${M.w}V${M.h}H0Z ${me.d}" fill-rule="evenodd" fill="rgba(8,10,25,.6)"/>`;
+    const edge=`<path d="${me.d}" fill="none" stroke="#e6c27a" stroke-width="${(2*px).toFixed(2)}" fill-rule="evenodd"/>`;
+    const cap=`<circle cx="${me.x}" cy="${me.y}" r="${(3.6*px).toFixed(2)}" fill="#fff" stroke="#0b0d1c" stroke-width="${px.toFixed(2)}"/><text x="${me.x}" y="${(me.y-6*px).toFixed(2)}" text-anchor="middle" class="sn" style="font-size:${(11*px).toFixed(2)}px;stroke-width:${(3*px).toFixed(2)}px">${esc(me.cap)}</text>`;
+    const fig=(t,inner,legend)=>`<figure class="nmap"><a href="#/mapa/${id}" aria-label="${t}: abrir el mapa interactivo"><svg viewBox="${vbs}" role="img" aria-label="${t} de ${esc(n.name)}"><rect x="0" y="0" width="${M.w}" height="${M.h}" fill="${ocean}"/>${inner}</svg></a><figcaption><b>${t}</b>${legend||''}</figcaption></figure>`;
+    const neighbors=M.estados.filter(e=>{if(e.id===id)return false;const b=bboxOf(e.d);return b.x<vx+w&&b.x+b.w>vx&&b.y<vy+h&&b.y+b.h>vy});
+    const pol=M.estados.map(e=>`<path d="${e.d}" fill="${(C.est[e.id]||{}).col||'#888'}" fill-opacity="${e.id===id?.95:.6}" stroke="#fff" stroke-opacity=".7" stroke-width="${(.8*px).toFixed(2)}" fill-rule="evenodd"/>`).join('')
+      +edge+neighbors.map(e=>{const b=bboxOf(e.d),nn=N.find(x=>x.id===e.id);return `<text x="${(b.x+b.w/2).toFixed(1)}" y="${(b.y+b.h/2).toFixed(1)}" text-anchor="middle" class="sn" style="font-size:${(9*px).toFixed(2)}px;stroke-width:${(2.5*px).toFixed(2)}px">${esc(shortName(nn))}</text>`}).join('')
+      +`<text x="${(bb.x+bb.w/2).toFixed(1)}" y="${(bb.y+bb.h/2+14*px).toFixed(1)}" text-anchor="middle" class="sn" style="font-size:${(13*px).toFixed(2)}px;stroke-width:${(3.5*px).toFixed(2)}px">${esc(shortName(n))}</text>`+cap;
+    const lg=(list,names,cols)=>`<ul class="legend nleg">${list.map(([k,pc])=>`<li><i style="background:${cols[k]||'#999'}"></i>${esc(names[k]||'')} <span>${pc}%</span></li>`).join('')}</ul>`;
+    const E=C.est[id]||{c:[],r:[]};
+    const rcol={}; Object.keys(C.rn).forEach(k=>{if(!rcol[C.rn[k]])rcol[C.rn[k]]=C.rc[k]});   // una fe = un nombre = un color
+    const rByName={}; E.r.forEach(([k,pc])=>{const nm=C.rn[k]; rByName[nm]=(rByName[nm]||0)+pc});
+    const rList=Object.entries(rByName).sort((x,y)=>y[1]-x[1]);
+    const cul=Object.entries(C.cults).map(([k,v])=>`<path d="${v[1]}" fill="${v[0]}" fill-opacity=".9" stroke="#333" stroke-opacity=".35" stroke-width=".5"/>`).join('');
+    const rel=Object.entries(C.relig).map(([k,v])=>`<path d="${v[1]}" fill="${rcol[C.rn[k]]||v[0]}" fill-opacity=".9" stroke="#333" stroke-opacity=".35" stroke-width=".5"/>`).join('');
+    const base=`<image href="img/mapa-biomas.png" x="0" y="0" width="${M.w}" height="${M.h}"/>`;
+    box.innerHTML=fig('Mapa político',pol)
+      +fig('Biomas',base+dim+edge+cap)
+      +fig('Distribución de etnias',base.replace('<image','<image opacity=".35"')+cul+dim+edge+cap,lg(E.c,C.cn,C.cc))
+      +fig('Distribución de religiones',base.replace('<image','<image opacity=".35"')+rel+dim+edge+cap,`<ul class="legend nleg">${rList.map(([nm,pc])=>`<li><i style="background:${rcol[nm]||'#999'}"></i>${esc(nm)} <span>${pc}%</span></li>`).join('')}</ul>`);
+  });
+};
+
+/* --- historia --- */
+views.historia=()=>{
+  let lastEra='';
+  const items=H.map(h=>{
+    const era=h.era!==lastEra?`<div class="era">${esc(h.era)}</div>`:''; lastEra=h.era;
+    return `${era}<div class="tl ${h.id==='barrera'?'barrera':''}"><div class="when">${esc(h.when)}</div>
+    <details ${h.id==='ruptura'?'open':''}><summary>${esc(h.title)}</summary>${paras(h.text)}${video('historia:'+h.id,h.title,true)}</details></div>`;
+  }).join('');
+  return `<p class="eyebrow">Cronología</p><h1>Historia de Eryndor</h1>
+  <p class="lead prose">Un resumen de lo que cuentan las crónicas y los archivos de los templos de Dus. Año 0 es la noche en que se levantó la Barrera.</p>
+  ${video('historia','La historia de Eryndor')}
+  <div class="timeline">${items}</div>
+  <h2>Cuatro teorías sobre la Barrera</h2>
+  <p class="prose">Nadie conserva registros del origen de la Barrera, y los habitantes de Eryndor han formado cuatro teorías, cada una atribuida a un dios menor.</p>
+  <div class="grid">${window.TEORIAS.map(t=>`<div class="card"><span class="k">${esc(t.dios)}</span><h3>${esc(t.titulo)}</h3><p>${esc(t.text)}</p></div>`).join('')}</div>`;
+};
+
+/* --- mapa --- */
+const M=window.MAPA;
+const BIOMAS=[['Llanuras','#fae864'],['Sabana','#f4ff55'],['Praderas','#c8d68f'],['Desierto frío','#b5b887'],['Bosques','#b6d95d'],['Bosque templado caducifolio','#29bc56'],['Selva templada','#409c43'],['Selva tropical','#7dcb35'],['Taiga','#4b6b32'],['Tundra','#4b9683'],['Glaciar','#d5e7eb'],['Humedal / pantano','#916e0b']];
+views.mapa=()=>{
+  const byId=Object.fromEntries(N.map(n=>[n.id,n]));
+  return `<p class="eyebrow">Dirianur · Numaria</p><h1>Mapa de Eryndor</h1>
+  <p class="lead prose">Toca un estado para ver su capital y su ficha. Arrastra para moverte y usa la rueda o los botones para acercar.</p>
+  <div class="controls">
+    <input type="search" id="mq" list="mlist" placeholder="Buscar un estado o una capital…" aria-label="Buscar estado en el mapa">
+    <datalist id="mlist">${N.map(n=>`<option value="${esc(n.name)}"></option>`).join('')}</datalist>
+    <select id="mlayer" class="chip" aria-label="Capa del mapa"><option value="biomas">Capa: Biomas</option><option value="politico">Capa: Político</option><option value="etnias">Capa: Etnias</option><option value="religiones">Capa: Religiones</option></select>
+    <label class="chip"><input type="checkbox" id="mborders" checked> Territorios</label>
+    <label class="chip"><input type="checkbox" id="mnames" checked> Nombres de estados</label>
+    <label class="chip"><input type="checkbox" id="mlabels"> Capitales con nombre</label>
+  </div>
+  <div class="mapwrap">
+    <div class="mapbox">
+      <svg id="mapsvg" viewBox="0 0 ${M.w} ${M.h}" role="img" aria-label="Mapa político de Eryndor con la capital de cada estado">
+        <rect id="mocean" x="0" y="0" width="${M.w}" height="${M.h}" fill="#2f4f80" style="display:none"/>
+        <image id="mimg" href="img/mapa-biomas.png" x="0" y="0" width="${M.w}" height="${M.h}"/>
+        <g id="mlayers"></g>
+        <g id="mstates">${M.estados.map(e=>`<path class="st" data-id="${e.id}" d="${e.d}" fill-rule="evenodd"><title>${esc(byId[e.id].name)}</title></path>`).join('')}</g>
+        <g id="mnames-g"></g>
+        <g id="mcaps">${M.estados.map(e=>`<g class="cap" data-id="${e.id}" transform="translate(${e.x},${e.y})"><circle class="cd" r="3"/><text class="ct" y="-5" text-anchor="middle">${esc(e.cap)}</text></g>`).join('')}</g>
+      </svg>
+      <div class="zoombtns"><button class="btn" id="zin" aria-label="Acercar">＋</button><button class="btn" id="zout" aria-label="Alejar">−</button><button class="btn" id="zres" aria-label="Ver todo">⟲</button></div>
+    </div>
+    <aside class="mapinfo"><div id="minfo" aria-live="polite"><p class="muted">Selecciona un estado en el mapa.</p></div><div id="mlegend"></div></aside>
+  </div>`;
+};
+views.mapa.after=(sel)=>{
+  const svg=$('#mapsvg'), W=M.w, H=M.h; let vb={x:0,y:0,w:W,h:H}, selId=null;
+  const byId=Object.fromEntries(N.map(n=>[n.id,n])), mp=Object.fromEntries(M.estados.map(e=>[e.id,e]));
+  const nameG=$('#mnames-g'), NS='http://www.w3.org/2000/svg', shortName=n=>n.name.replace(/^(Reino|Gran Ducado|Divino Ducado|Ducado|Horda|Hordas Unidas|Tribus Unidas|Triunvirato|Federación|Khanato|Clanes) de /,'');
+  const lbl=M.estados.map(e=>{const bb=$(`.st[data-id="${e.id}"]`,svg).getBBox(), t=document.createElementNS(NS,'text');
+    t.setAttribute('class','sn'); t.setAttribute('text-anchor','middle'); t.textContent=shortName(byId[e.id]);
+    t.setAttribute('x',bb.x+bb.width/2); t.setAttribute('y',bb.y+bb.height/2); nameG.appendChild(t); return {t,bw:bb.width,id:e.id}});
+  const apply=()=>{
+    vb.w=Math.min(W,Math.max(W/10,vb.w)); vb.h=vb.w*H/W;
+    vb.x=Math.min(W-vb.w,Math.max(0,vb.x)); vb.y=Math.min(H-vb.h,Math.max(0,vb.y));
+    svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+    const px=vb.w/svg.getBoundingClientRect().width;      // unidades de mapa por píxel
+    $$('.cd',svg).forEach(c=>c.setAttribute('r',(3.6*px).toFixed(2)));
+    $$('.ct',svg).forEach(t=>{t.style.fontSize=(12*px).toFixed(2)+'px';t.setAttribute('y',(-6*px).toFixed(2));t.style.strokeWidth=(3*px).toFixed(2)});
+    svg.classList.toggle('zoomed',W/vb.w>=2.6);
+    lbl.forEach(l=>{const fs=11*px; l.t.style.fontSize=fs.toFixed(2)+'px'; l.t.style.strokeWidth=(3*px).toFixed(2);
+      l.t.style.display=(l.bw/px>l.t.textContent.length*6.2+8||l.id===selId)?'block':'none'});
+    $$('.st',svg).forEach(p=>p.style.strokeWidth=(1*px).toFixed(2));
+  };
+  const zoomAt=(f,cx,cy)=>{ // cx,cy en coordenadas de mapa
+    const nw=Math.min(W,Math.max(W/10,vb.w/f)), k=nw/vb.w;
+    vb.x=cx-(cx-vb.x)*k; vb.y=cy-(cy-vb.y)*k; vb.w=nw; apply();
+  };
+  const toMap=(ev)=>{const r=svg.getBoundingClientRect();return [vb.x+(ev.clientX-r.left)/r.width*vb.w, vb.y+(ev.clientY-r.top)/r.height*vb.h]};
+  svg.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=toMap(e);zoomAt(e.deltaY<0?1.25:0.8,x,y)},{passive:false});
+  $('#zin').onclick=()=>zoomAt(1.5,vb.x+vb.w/2,vb.y+vb.h/2);
+  $('#zout').onclick=()=>zoomAt(1/1.5,vb.x+vb.w/2,vb.y+vb.h/2);
+  $('#zres').onclick=()=>{vb={x:0,y:0,w:W,h:H};apply()};
+  // arrastrar (ratón y táctil) y pellizcar
+  const ptrs=new Map(); let moved=0,last=null,pinch=0;
+  svg.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);moved=0;last=[e.clientX,e.clientY];if(ptrs.size==2){const a=[...ptrs.values()];pinch=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])}});
+  window.addEventListener('pointermove',onMove); window.addEventListener('pointerup',onUp); window.addEventListener('pointercancel',onUp);
+  function onMove(e){
+    if(!ptrs.has(e.pointerId))return; ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+    if(ptrs.size==2){const a=[...ptrs.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pinch){const r=svg.getBoundingClientRect();const mx=vb.x+((a[0][0]+a[1][0])/2-r.left)/r.width*vb.w,my=vb.y+((a[0][1]+a[1][1])/2-r.top)/r.height*vb.h;zoomAt(d/pinch,mx,my)}pinch=d;moved=99;return}
+    if(!last)return; const r=svg.getBoundingClientRect(), dx=e.clientX-last[0], dy=e.clientY-last[1]; moved+=Math.abs(dx)+Math.abs(dy);
+    if(moved>5){vb.x-=dx/r.width*vb.w; vb.y-=dy/r.height*vb.h; apply()} last=[e.clientX,e.clientY];
+  }
+  function onUp(e){ptrs.delete(e.pointerId);if(!ptrs.size){last=null;pinch=0}}
+  views.mapa._cleanup=()=>{window.removeEventListener('pointermove',onMove);window.removeEventListener('pointerup',onUp);window.removeEventListener('pointercancel',onUp)};
+  // selección
+  function select(id,zoom){
+    selId=id; apply(); $$('.st',svg).forEach(p=>p.classList.toggle('sel',p.dataset.id===id)); $$('.cap',svg).forEach(c=>c.classList.toggle('sel',c.dataset.id===id));
+    const n=byId[id]; if(!n)return;
+    $('#minfo').innerHTML=`<p class="eyebrow">${esc(n.cont)}</p><h3 style="font-size:1.5rem">${esc(n.name)}</h3>
+      <dl class="facts"><dt>Capital</dt><dd>${esc(n.capital)}</dd><dt>Gobierna</dt><dd>${esc(n.govEth)}</dd><dt>Gobernante</dt><dd>${esc(n.ruler)}</dd></dl>
+      <p><a href="#/naciones/${n.id}">Ver la ficha completa →</a></p>`;
+    if(zoom){const bb=$(`.st[data-id="${id}"]`,svg).getBBox(), w=Math.max(bb.width*1.6,W/6);
+      vb.w=Math.min(W,w); vb.h=vb.w*H/W; vb.x=bb.x+bb.width/2-vb.w/2; vb.y=bb.y+bb.height/2-vb.h/2; apply()}
+  }
+  svg.addEventListener('click',e=>{ if(moved>5) return; const t=e.target.closest('.cap,.st'); if(t) select(t.dataset.id,false); });
+  $('#mborders').onchange=e=>svg.classList.toggle('noborders',!e.target.checked);
+  $('#mnames').onchange=e=>svg.classList.toggle('nonames',!e.target.checked);
+  $('#mlabels').onchange=e=>svg.classList.toggle('alllabels',e.target.checked);
+  $('#mq').addEventListener('input',e=>{const q=norm(e.target.value);
+    const n=N.find(x=>norm(x.name)===q)||N.find(x=>norm(mp[x.id].cap)===q); if(n){select(n.id,true);e.target.blur()}});
+  // capas: biomas, político, etnias, religiones
+  const legendHTML=(t,items)=>`<h3 style="margin-top:1.2rem">${t}</h3><ul class="legend">${items.map(([c,n])=>`<li><i style="background:${c}"></i>${esc(n)}</li>`).join('')}</ul>`;
+  function setLayer(v){
+    const C=window.CAPAS, img=$('#mimg'), oc=$('#mocean'), g=$('#mlayers'), lg=$('#mlegend');
+    g.innerHTML=''; $$('.st',svg).forEach(p=>{p.style.fill='';p.style.fillOpacity=''});
+    oc.style.display=v==='biomas'?'none':''; img.style.opacity=v==='biomas'?1:(v==='politico'?0:.35);
+    if(v==='biomas'){lg.innerHTML=legendHTML('Biomas',BIOMAS.map(b=>[b[1],b[0]]));return}
+    if(!C){lg.innerHTML='<p class="muted">Cargando…</p>';loadCapas(()=>setLayer($('#mlayer').value));return}
+    if(v==='politico'){$$('.st',svg).forEach(p=>{p.style.fill=(C.est[p.dataset.id]||{}).col||'#888';p.style.fillOpacity=.85});lg.innerHTML='<p class="muted" style="margin-top:1.2rem">Cada color es un estado.</p>';return}
+    const src=v==='etnias'?C.cults:C.relig, rcol={}; Object.keys(C.rn).forEach(k=>{if(!rcol[C.rn[k]])rcol[C.rn[k]]=C.rc[k]});
+    g.innerHTML=Object.entries(src).map(([k,d])=>`<path d="${d[1]}" fill="${v==='etnias'?d[0]:(rcol[C.rn[k]]||d[0])}" fill-opacity=".9" stroke="#333" stroke-opacity=".35" stroke-width=".4" pointer-events="none"/>`).join('');
+    const items=v==='etnias'?Object.keys(src).map(k=>[C.cc[k],C.cn[k]]):[...new Set(Object.keys(src).map(k=>C.rn[k]))].sort().map(nm=>[rcol[nm],nm]);
+    lg.innerHTML=legendHTML(v==='etnias'?'Etnias':'Religiones',items);
+  }
+  $('#mlayer').onchange=e=>setLayer(e.target.value); setLayer('biomas');
+  window.addEventListener('resize',apply);
+  apply(); if(sel&&byId[sel]){select(sel,true);setTimeout(()=>$('.mapbox').scrollIntoView({block:'center'}),50)}
+};
+
+const notFound=()=>`<h1>No encontrado</h1><p>Esta página no existe. <a href="#/">Volver al inicio</a></p>`;
+
+/* ---------- router ---------- */
+function route(){
+  if(window._simTimer){clearInterval(window._simTimer);window._simTimer=null}
+  if(views.mapa._cleanup){views.mapa._cleanup();views.mapa._cleanup=null}
+  const h=(location.hash||'#/').replace(/^#\/?/,''), [a,b]=h.split('/');
+  let v,after;
+  if(!a) v=views.home();
+  else if(a==='pueblos'&&b) v=views.pueblo(b);
+  else if(a==='religion'&&b&&(G.some(g=>g.id===b)||window.RELIGION.primigenios.some(p=>norm(p.name)===b))) v=views.dios(b);
+  else if(a==='naciones'&&b){v=views.nacion(b);after=()=>views.nacion.after(b)}
+  else if(a==='mapa'){v=views.mapa();after=()=>views.mapa.after(b)}
+  else if(views[a]&&['mundo','religion','pueblos','naciones','historia'].includes(a)){v=views[a]();after=views[a].after}
+  else v=notFound();
+  main.innerHTML=v; if(after) after();
+  $$('nav a').forEach(x=>x.classList.toggle('on',x.dataset.r===a));
+  $('nav').classList.remove('open'); $('.burger').setAttribute('aria-expanded','false');
+  window.scrollTo(0,0); if(a==='religion'&&!b&&godBack&&godLast){const el=document.querySelector('.god[data-id="'+godLast+'"]'); if(el) el.scrollIntoView({block:'center'});} godBack=(a==='religion'&&!!b); main.focus({preventScroll:true});
+  document.title=(a?(({mundo:'El Mundo',religion:'Religión',pueblos:'Pueblos',naciones:'Naciones',mapa:'Mapa',historia:'Historia'}[a]||'')+' · '):'')+'La Barrera de Eryndor';
+}
+window.addEventListener('hashchange',route);
+$('.burger').onclick=e=>{const o=$('nav').classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o)};
+route();
+
+/* ---------- PWA ---------- */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+let dip; window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;const b=$('#install');b.hidden=false;b.onclick=()=>{dip.prompt();b.hidden=true}});
+})();
