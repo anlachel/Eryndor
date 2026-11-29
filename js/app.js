@@ -86,7 +86,18 @@ ${video('mundo','Zyralis y sus tres lunas')}
 </div>
 <h2>Mareas y costas</h2><div class="prose">${paras(window.MUNDO.mareas)}</div>
 <h2>La Triple Conjunción</h2><div class="prose"><p>${esc(window.MUNDO.conjuncion)}</p></div>
-${cultureBlock()}`;
+${cultureBlock()}${juegoBlock()}`;
+function juegoBlock(){
+  const J=window.JUEGO; if(!J) return '';
+  const P=window.PUEBLOS||[];
+  const pn=id=>{const x=P.find(q=>q.id===id);return x?`<a href="#/pueblos/${x.id}">${esc(x.name_short||x.name)}</a>`:esc(id)};
+  return `<h2>Jugar con Daggerheart</h2><div class="prose"><p>${esc(J.intro)}</p></div>
+<h3>Ascendencias</h3><div class="prose"><p>${esc(J.ascendencias.texto)}</p></div><dl class="facts">${J.ascendencias.mapa.map(e=>`<dt>${esc(e[0])}</dt><dd>${e[1].map(pn).join(', ')}</dd>`).join('')}</dl>
+<h3>Clases y dominios</h3><div class="prose"><p>${esc(J.clases.texto)}</p></div><dl class="facts">${J.clases.ejemplos.map(e=>`<dt>${esc(e[0])}</dt><dd>${esc(e[1])}</dd>`).join('')}</dl>
+<h3>Oro y monedas</h3><div class="prose"><p>${esc(J.oro.texto)}</p></div><dl class="facts">${J.oro.reglas.map(e=>`<dt>${esc(e[0])}</dt><dd>${esc(e[1])}</dd>`).join('')}</dl>
+<h3>Armas y armaduras por pueblo</h3><div class="prose"><p>${esc(J.equipo.texto)}</p></div><dl class="facts">${J.equipo.pueblos.map(e=>`<dt>${pn(e[0])}</dt><dd>${esc(e[1])}. Armas: ${esc(e[2])}.</dd>`).join('')}</dl>
+<p class="muted">${esc(J.pendiente)}</p>`;
+}
 function cultureBlock(){
   const C=window.CULTURA; if(!C) return '';
   const link=id=>{const x=N.find(n=>n.id===id);return x?`<a href="#/naciones/${x.id}">${esc(x.name)}</a>`:''};
