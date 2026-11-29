@@ -173,7 +173,8 @@ ${video('pueblos','Los pueblos de Eryndor')}
 views.pueblo=id=>{
   const p=P.find(x=>x.id===id); if(!p) return notFound();
   const f=p.fields, rows=[['Piel',f['Color de piel']],['Estatura',f['Estatura']],['Dónde viven',f['Geografía típica']],['Religión',f['Religión']],['Economía',f['Economía']]].filter(r=>r[1]);
-  const gob=N.filter(n=>n.group===(({Dail:'Dail',Anor:'Anor',Edorianos:'Edoriano',Kaorianos:'Kaoriano',Gatharb:'Gatharb',Halflings:'Halfling',Kelaq:'Kelaq',Kharargun:'Kharargun',Kolvorn:'Kolvorn',Larthalas:'Larthalas',Mozgur:'Mozgur',Phax:'Phax','Shar’dak':'Katari',Yundur:'Yundur'})[p.name_short]));
+  const gl=({Dail:'Dail',Anor:'Anor',Edorianos:'Edoriano',Kaorianos:'Kaoriano',Gatharb:'Gatharb',Halflings:'Halfling',Kelaq:'Kelaq',Kharargun:'Kharargun',Kolvorn:'Kolvorn',Larthalas:'Larthalas',Mozgur:'Mozgur',Phax:'Phax','Shar’dak':'Katari',Yundur:'Yundur'})[p.name_short];
+  const gob=N.filter(n=>n.group===gl||(gl&&new RegExp('(^|[^\\p{L}])'+gl+'([^\\p{L}]|$)','u').test(n.govEth||'')));
   return `<p class="crumb"><a href="#/pueblos">Pueblos</a> › ${esc(p.name_short)}</p>
   <p class="eyebrow">${esc(p.kind)}</p><h1>${esc(p.name_short)}</h1><p class="lead"><em>${esc(p.epithet)}</em></p>
   ${pimg(p.id,"wide")}
