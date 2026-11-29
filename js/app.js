@@ -349,6 +349,9 @@ views.mapa=()=>{
     <label class="chip"><input type="checkbox" id="mborders" checked> Territorios</label>
     <label class="chip"><input type="checkbox" id="mnames" checked> Nombres de estados</label>
     <label class="chip"><input type="checkbox" id="mlabels"> Capitales con nombre</label>
+    <label class="chip"><input type="checkbox" id="mgt" checked> Continentes e islas</label>
+    <label class="chip"><input type="checkbox" id="mgm" checked> Mares y golfos</label>
+    <label class="chip"><input type="checkbox" id="mgc" checked> Costas</label>
   </div>
   <div class="mapwrap">
     <div class="mapbox">
@@ -357,6 +360,7 @@ views.mapa=()=>{
         <image id="mimg" href="img/mapa-biomas.png" x="0" y="0" width="${M.w}" height="${M.h}"/>
         <g id="mlayers"></g>
         <g id="mstates">${M.estados.map(e=>`<path class="st" data-id="${e.id}" d="${e.d}" fill-rule="evenodd"><title>${esc(byId[e.id].name)}</title></path>`).join('')}</g>
+        <g id="mgeo"></g>
         <g id="mnames-g"></g>
         <g id="mcaps">${M.estados.map(e=>`<g class="cap" data-id="${e.id}" transform="translate(${e.x},${e.y})"><circle class="cd" r="3"/><text class="ct" y="-5" text-anchor="middle">${esc(e.cap)}</text></g>`).join('')}</g>
       </svg>
@@ -372,6 +376,7 @@ views.mapa.after=(sel)=>{
   const lbl=M.estados.map(e=>{const bb=$(`.st[data-id="${e.id}"]`,svg).getBBox(), t=document.createElementNS(NS,'text');
     t.setAttribute('class','sn'); t.setAttribute('text-anchor','middle'); t.textContent=shortName(byId[e.id]);
     t.setAttribute('x',bb.x+bb.width/2); t.setAttribute('y',bb.y+bb.height/2); nameG.appendChild(t); return {t,bw:bb.width,id:e.id}});
+  const geoG=$('#mgeo'); const geo=(window.ETIQ||[]).map(([k,txt,x,y,r,sz])=>{const t=document.createElementNS(NS,'text');t.setAttribute('class','geo g'+(k==='i'?'t':k));t.setAttribute('text-anchor','middle');t.textContent=txt;geoG.appendChild(t);return {t,k,x,y,r,sz}});
   const apply=()=>{
     vb.w=Math.min(W,Math.max(W/10,vb.w)); vb.h=vb.w*H/W;
     vb.x=Math.min(W-vb.w,Math.max(0,vb.x)); vb.y=Math.min(H-vb.h,Math.max(0,vb.y));
@@ -383,6 +388,8 @@ views.mapa.after=(sel)=>{
     lbl.forEach(l=>{const fs=11*px; l.t.style.fontSize=fs.toFixed(2)+'px'; l.t.style.strokeWidth=(3*px).toFixed(2);
       l.t.style.display=(l.bw/px>l.t.textContent.length*6.2+8||l.id===selId)?'block':'none'});
     $$('.st',svg).forEach(p=>p.style.strokeWidth=(1*px).toFixed(2));
+    geo.forEach(g=>{const fs=g.sz*(g.k==='t'?0.8:0.8)*px; g.t.setAttribute('x',g.x);g.t.setAttribute('y',g.y);g.t.setAttribute('transform','rotate('+g.r+' '+g.x+' '+g.y+')');
+      g.t.style.fontSize=fs.toFixed(2)+'px'; g.t.style.strokeWidth=(2.5*px).toFixed(2); g.t.style.display=(g.k==='t'&&g.sz>=28&&W/vb.w>3)?'none':''});
   };
   const zoomAt=(f,cx,cy)=>{ // cx,cy en coordenadas de mapa
     const nw=Math.min(W,Math.max(W/10,vb.w/f)), k=nw/vb.w;
@@ -418,6 +425,9 @@ views.mapa.after=(sel)=>{
   svg.addEventListener('click',e=>{ if(moved>5) return; const t=e.target.closest('.cap,.st'); if(t) select(t.dataset.id,false); });
   $('#mborders').onchange=e=>svg.classList.toggle('noborders',!e.target.checked);
   $('#mnames').onchange=e=>svg.classList.toggle('nonames',!e.target.checked);
+  $('#mgt').onchange=e=>svg.classList.toggle('nogt',!e.target.checked);
+  $('#mgm').onchange=e=>svg.classList.toggle('nogm',!e.target.checked);
+  $('#mgc').onchange=e=>svg.classList.toggle('nogc',!e.target.checked);
   $('#mlabels').onchange=e=>svg.classList.toggle('alllabels',e.target.checked);
   $('#mq').addEventListener('input',e=>{const q=norm(e.target.value);
     const n=N.find(x=>norm(x.name)===q)||N.find(x=>norm(mp[x.id].cap)===q); if(n){select(n.id,true);e.target.blur()}});

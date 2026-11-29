@@ -1,7 +1,7 @@
 // Service worker: guarda la web para poder leerla sin conexión.
-const CACHE='eryndor-v79';
+const CACHE='eryndor-v80';
 const ASSETS=['./','index.html','css/style.css','js/app.js','manifest.webmanifest','icons/icon.svg','icons/icon-192.png','icons/icon-512.png',
- 'data/videos.js','data/mundo.js','data/historia.js','data/gods.js','data/pueblos.js','data/naciones.js','data/mapa.js','data/cargas.js','data/credos.js','data/gentilicios.js','data/heraldica.js','js/heraldica.js','img/mapa-biomas.png'];
+ 'data/videos.js','data/mundo.js','data/historia.js','data/gods.js','data/pueblos.js','data/naciones.js','data/mapa.js','data/etiquetas.js','data/cargas.js','data/credos.js','data/gentilicios.js','data/heraldica.js','js/heraldica.js','img/mapa-biomas.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

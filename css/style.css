@@ -173,3 +173,8 @@ a.xref:hover{color:var(--gold);text-decoration-style:solid}
 .gobwrap{margin:1rem 0 1.4rem}
 .gobwrap>summary{cursor:pointer;font:700 1rem var(--sans);color:var(--accent,#d9b45a);padding:.4rem 0}
 .gobwrap .gobs{margin-top:.6rem;margin-bottom:0}
+.geo{pointer-events:none;font-family:var(--serif,Georgia,serif);paint-order:stroke;stroke-linejoin:round}
+.geo.gt{fill:#fff;fill-opacity:.42;stroke:rgba(10,12,30,.5);font-weight:700;letter-spacing:.35em}
+.geo.gm{fill:#eaf3ff;stroke:rgba(20,40,90,.8);font-style:italic;letter-spacing:.08em}
+.geo.gc{fill:#f4e7c1;stroke:rgba(40,30,10,.8);font-style:italic}
+.nogt .gt,.nogm .gm,.nogc .gc{display:none!important}
