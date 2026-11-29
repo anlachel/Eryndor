@@ -18,7 +18,8 @@ window.MUNDO={
 };
 window.RELIGION={
  intro:["Tres dioses primigenios, fuerzas abstractas que representan los pilares del universo, habitan las lunas: Kaelith (Orden) en Luxia, Anarion (Caos) en Ruxo y Nexora (lo Elemental) en Mixa. Los primigenios no intervienen directamente en los asuntos mortales.",
- "Se conocen treinta dioses menores, hijos de los primigenios y de una mujer de Zyralis a la que engendraron. Caminan entre los habitantes del mundo y son ellos quienes moldean culturas, religiones e historias, aunque muy raras veces se manifiestan abiertamente: prefieren la sutileza y la influencia inadvertida. Hay quien sospecha que existen más de los que se conocen."],
+ "Se conocen treinta dioses menores, hijos de los primigenios y de una mujer de Zyralis a la que engendraron. Caminan entre los habitantes del mundo y son ellos quienes moldean culturas, religiones e historias, aunque muy raras veces se manifiestan abiertamente: prefieren la sutileza y la influencia inadvertida. Hay quien sospecha que existen más de los que se conocen.",
+  "Conviene aclarar que Orden no equivale al bien ni Caos al mal: esas palabras solo indican el comportamiento de sus dioses y a qué panteón pertenecen."],
  primigenios:[
   {name:"Kaelith",domain:"Orden",moon:"Luxia",text:"El tejedor de leyes y equilibrio. Desde Luxia observa el mundo con calma, guiando a quienes buscan armonía y justicia."},
   {name:"Anarion",domain:"Caos",moon:"Ruxo",text:"El agitador de pasiones y cambios. Desde Ruxo desafía el statu quo, inspirando tanto creatividad como destrucción."},

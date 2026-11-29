@@ -85,7 +85,16 @@ ${video('mundo','Zyralis y sus tres lunas')}
   </div>
 </div>
 <h2>Mareas y costas</h2><div class="prose">${paras(window.MUNDO.mareas)}</div>
-<h2>La Triple Conjunción</h2><div class="prose"><p>${esc(window.MUNDO.conjuncion)}</p></div>`;
+<h2>La Triple Conjunción</h2><div class="prose"><p>${esc(window.MUNDO.conjuncion)}</p></div>
+${cultureBlock()}`;
+function cultureBlock(){
+  const C=window.CULTURA; if(!C) return '';
+  const link=id=>{const x=N.find(n=>n.id===id);return x?`<a href="#/naciones/${x.id}">${esc(x.name)}</a>`:''};
+  return `<h2>Monedas y lenguas</h2><div class="prose"><p>${esc(C.monedas)}</p><p>${esc(C.lenguas)}</p></div>
+<h2>Gremios y cofradías</h2><dl class="facts">${C.gremios.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd>`).join('')}</dl>
+<h2>Rutas comerciales</h2><dl class="facts">${C.rutas.map(r=>`<dt>${esc(r[0])} <span class="muted">· ${esc(r[1])}</span></dt><dd>${link(r[2])} ↔ ${link(r[3])}. ${esc(r[4])}</dd>`).join('')}</dl>
+<h2>Ejércitos y mercenarios</h2><div class="prose"><p>${esc(C.ejercitos)}</p></div>`;
+}
 views.mundo.after=()=>{
   const R={mixa:52,luxia:86,ruxo:120}, per=Object.fromEntries(L.map(m=>[m.id,m.period]));
   const inp=$('#day'),dv=$('#dayv'),flag=$('#flag'),ph=$('#phases'); let timer=null;
@@ -201,7 +210,7 @@ function pueblosCredos(eid,gob){
 }
 views.pueblo=id=>{
   const p=P.find(x=>x.id===id); if(!p) return notFound();
-  const f=p.fields, rows=[['Piel',f['Color de piel']],['Estatura',f['Estatura']],['Dónde viven',f['Geografía típica']],['Religión',f['Religión']],['Economía',f['Economía']]].filter(r=>r[1]);
+  const cu=((window.CULTURA||{}).pueblos||{})[p.id]||{}; const f=p.fields, rows=[['Piel',f['Color de piel']],['Estatura',f['Estatura']],['Dónde viven',f['Geografía típica']],['Religión',f['Religión']],['Economía',f['Economía']],['Lengua',cu.lengua],['Moneda',cu.moneda],['Festividad',cu.fiesta],['Gremio',cu.gremio]].filter(r=>r[1]);
   const gl=({Dail:'Dail',Anor:'Anor',Edorianos:'Edoriano',Kaorianos:'Kaoriano',Gatharb:'Gatharb',Halflings:'Halfling',Kelaq:'Kelaq',Kharargun:'Kharargun',Kolvorn:'Kolvorn',Larthalas:'Larthalas',Mozgur:'Mozgur',Phax:'Phax','Shar’dak':'Katari',Yundur:'Yundur'})[p.name_short];
   const gob=N.filter(n=>n.group===gl||(gl&&new RegExp('(^|[^\\p{L}])'+gl+'([^\\p{L}]|$)','u').test(n.govEth||'')));
   return `<p class="crumb"><a href="#/pueblos">Pueblos</a> › ${esc(p.name_short)}</p>
@@ -266,7 +275,7 @@ function heraldPanel(n){
 function gentPl(id){const g=(window.GENT||{})[id];if(!g)return '';const pl=/o$/.test(g)?g+'s':/e$/.test(g)?g+'s':g+'es';return 'los '+pl+(/o$/.test(g)?' (f.: '+g.slice(0,-1)+'a)':'')}
 views.nacion=id=>{
   const n=N.find(x=>x.id===id); if(!n) return notFound();
-  const rows=[['Gobierna',n.govEth],['Pueblos',n.eths],['Habitantes',gentPl(n.id)],['Capital',n.capital],['Religión',n.rel],['Gobernante',n.ruler]].filter(r=>r[1]);
+  const rows=[['Gobierna',n.govEth],['Pueblos',n.eths],['Habitantes',gentPl(n.id)],['Producto estrella',(window.ECON||{})[n.id]],['Capital',n.capital],['Religión',n.rel],['Gobernante',n.ruler]].filter(r=>r[1]);
   return `<p class="crumb"><a href="#/naciones">Naciones</a> › ${esc(n.name)}</p>
   <p class="eyebrow">${esc(n.loc)}</p><h1>${esc(n.name)}</h1>
   <dl class="facts">${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
