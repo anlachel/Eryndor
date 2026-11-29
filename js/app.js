@@ -196,7 +196,7 @@ ${video('pueblos','Los pueblos de Eryndor')}
 <div class="prose"><p>En Eryndor es raro encontrar comunidades de otras especies. Aun así, de vez en cuando se ve a algún individuo suelto: un <strong>infernis</strong>, un <strong>drakon</strong>, un <strong>firbolg</strong>, un <strong>fungril</strong>, un <strong>ribbet</strong>, un <strong>simiah</strong>, un <strong>faun</strong> o una <strong>galapa</strong>.</p>
 <p>Encontrarse con ellos provoca extrañeza, rechazo y, a veces, miedo. No suelen ser aceptados ni bienvenidos allá donde llegan.</p></div>`;
 function pueblosCredos(eid,gob){
-  const gname=id=>{const g=G.find(x=>x.id===id);return g?`<a href="#/religion/${g.id}">${esc(g.name)}</a>`:esc(id)};
+  const gname=id=>{const g=G.find(x=>x.id===id)||window.RELIGION.primigenios.map(q=>({id:norm(q.name),name:q.name})).find(x=>x.id===id);return g?`<a href="#/religion/${g.id}">${esc(g.name)}</a>`:esc(id)};
   const rows=[];for(const n of N){const e=((window.CREDOS||{})[n.id]||[]).find(x=>x[0]===eid);if(e)rows.push({n,rs:e[1],gov:gob.some(g=>g.id===n.id)})}
   if(!rows.length) return '';
   return `<h2>Religión por nación</h2><p class="muted">Religión mayoritaria de esta etnia en cada nación donde vive.</p>
@@ -218,11 +218,30 @@ views.pueblo=id=>{
 };
 
 /* --- naciones --- */
+/* --- tipos de gobierno --- */
+const GOBIERNOS=[
+ ['Reino',/^Reino de /,'Monarquía hereditaria','Lo gobierna un rey o una reina con epíteto y numeral dinástico (Rey Hironori III «Mano de Hielo»). Es el título más común y el de los estados más grandes y poderosos (Miroku, Hrual, Bulb). Solo Chy’at y Linesi tienen reina.'],
+ ['Gran Ducado',/^Gran Ducado de /,'Ducado de rango superior','Lo gobierna un Gran Duque, título hereditario por encima del duque y por debajo del rey. Son estados de tamaño medio que se mantienen independientes: Mukon, por ejemplo, forma parte de la Liga del Hielo Marino.'],
+ ['Ducado',/^Ducado de /,'Ducado hereditario','Lo gobierna un duque o una duquesa. Suelen ser estados pequeños o de origen derivado: nacidos de la división de un territorio (Ashan se separó de Narn’ak) o entregados a una rama de la familia reinante (Myn’ar respecto a Hrual). Muchos dependen de un vecino mayor que los protege.'],
+ ['Divino Ducado',/^Divino Ducado /,'Teocracia','Es el único estado donde el gobernante es a la vez jefe político y sumo sacerdote: el Duque Divino de Sprineia interpreta la voluntad de Kaelith y toda decisión de gobierno se lee como un mandato suyo.'],
+ ['Horda',/^Horda de /,'Jefatura guerrera Mozgur','Estado orco independiente al mando de un Gran Jefe, cuyo título varía según la especialidad de la horda: Gran Anciano en Agekh (justicia de Lupan), Gran Capitán del Mar en Brork (flota). Son pequeñas, surgidas de clanes que se separaron de otras hordas.'],
+ ['Hordas Unidas',/^Hordas Unidas de /,'Confederación de hordas','Varias hordas se unen bajo un mando común. En Coskurt (goblins), Khorb y Klilm manda un Gran Conciliador elegido por el concilio de líderes; Coskurt cambia de capital cada dos años y Khorb reúne cuatro religiones. Craglen es la excepción: nació de la unificación forzada de los clanes bajo un Gran Señor de la Guerra.'],
+ ['Khanato',/^Khanato de /,'Monarquía imperial Edoriana','Edorium, último resto del Imperio Edoriano, está gobernado por un Khan. Su política gira en torno a recuperar la gloria perdida, y el poder del Khan se apoya en el ejército y en la represión de las rebeliones Phax internas.'],
+ ['Triunvirato',/^Triunvirato de /,'Tres líderes de igual rango','Gobiernan juntos tres Grandes Líderes sin jerarquía entre ellos. En Houndia cada uno representa a una tribu Anor y ninguna puede actuar militarmente sin el acuerdo de las otras dos (Pacto de las Tres Llamas). En Yaltukur representan a Kelaq, Yundur y Phax, con el culto a Dus como terreno neutral (Pacto de las Tres Voces).'],
+ ['Federación',/^Federación de /,'República federal Halfling','Federación de ciudades gobernada por una Presidenta elegida por los representantes de las ciudades miembro: cada cinco años en Cildan, por votación en una asamblea federal anual en Stilminia. Es el único modelo electivo y democrático de Eryndor.'],
+ ['Tribus Unidas',/^Tribus Unidas de /,'Jefatura nómada electiva','Rauven elige cada tres años a un Gran Jefe Nómada en un consejo de líderes tribales. Tiene una capital fija, pero el Gran Jefe gobierna en movimiento junto a las tribus.'],
+ ['Clanes',/^Clanes de /,'Consejo de clanes sin líder','Zrald no tiene gobernante único: decide un consejo donde cada clan tiene su espacio y sus voces pesan por igual. Se creó para que ninguna de las etnias que conviven allí (Kolvorn, orcos y Phax) tuviera supremacía.']
+];
+function gobiernosBlock(){
+  return `<details class="gobwrap"><summary>¿En qué se diferencian los tipos de gobierno?</summary><p class="muted">Cómo se gobiernan los estados de Eryndor.</p>
+  <div class="gobs">${GOBIERNOS.map(([t,rx,sub,txt])=>{const l=N.filter(n=>rx.test(n.name));return `<details class="gob"><summary><strong>${esc(t)}</strong> <span class="muted">· ${esc(sub)} · ${l.length} ${l.length===1?'estado':'estados'}</span></summary><p>${esc(txt)}</p>${l.length<=12?`<p class="muted">${l.map(n=>`<a href="#/naciones/${n.id}">${esc(n.name)}</a>`).join(' · ')}</p>`:`<p class="muted">Ejemplos: ${l.slice(0,6).map(n=>`<a href="#/naciones/${n.id}">${esc(n.name)}</a>`).join(' · ')}…</p>`}</details>`}).join('')}</div></details>`;
+}
 let nf={c:'Todas',g:'Todas',q:''};
 views.naciones=()=>{
   const groups=['Todas',...[...new Set(N.map(n=>n.group))].sort()];
   return `<p class="eyebrow">Mapa político</p><h1>Naciones</h1>
   <p class="lead prose">Reinos, ducados, hordas, federaciones y triunviratos repartidos entre Dirianur, Numaria y sus islas.</p>
+  ${gobiernosBlock()}
   <div class="controls">
     <input type="search" id="nq" placeholder="Buscar estado, capital o gobernante…" aria-label="Buscar naciones">
     <select id="nc" aria-label="Región">${['Todas','Dirianur','Numaria','Gorma','Yinda'].map(c=>`<option>${c}</option>`).join('')}</select>

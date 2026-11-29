@@ -166,3 +166,10 @@ a.xref{color:inherit;text-decoration:underline dotted var(--gold);text-underline
 a.xref:hover{color:var(--gold);text-decoration-style:solid}
 .credos{margin-top:2rem}
 .credos .controls label{font:600 .85rem var(--sans);color:var(--muted,#9aa)}
+.gobs{display:grid;gap:.6rem;margin-bottom:2rem}
+.gob{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:.7rem 1rem}
+.gob summary{cursor:pointer;font:600 .95rem var(--sans)}
+.gob p{margin:.6rem 0 0;max-width:70ch}
+.gobwrap{margin:1rem 0 1.4rem}
+.gobwrap>summary{cursor:pointer;font:700 1rem var(--sans);color:var(--accent,#d9b45a);padding:.4rem 0}
+.gobwrap .gobs{margin-top:.6rem;margin-bottom:0}
