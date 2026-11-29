@@ -16,6 +16,9 @@ const STY='<style>.secondary{fill:var(--secondary)}.tertiary{fill:var(--tertiary
 function ext(ch,C){ // figura heráldica externa (Armoria / wappenwiki), recoloreada
   const g=(window.HCARGAS||{})[ch]; if(!g) return null;
   const sec=C===T.gules?T.sable:T.gules, ter=(C===T.argent||C===T.or)?T.sable:T.argent;
+  if(ch==='hatchet'||ch==='axe'){ // la hoja lleva el color de la figura y el mango va en madera
+    const wood=C===T.tenne?T.sable:T.tenne;
+    return `<svg x="-24" y="-24" width="48" height="48" viewBox="${g.vb}" overflow="visible" style="--secondary:${C};--tertiary:${ter};--stroke:${INK}"><g fill="${wood}" stroke="#000">${g.b}</g></svg>`; }
   return `<svg x="-24" y="-24" width="48" height="48" viewBox="${g.vb}" overflow="visible" style="--secondary:${sec};--tertiary:${ter};--stroke:${INK}"><g fill="${C}" stroke="#000">${g.b}</g></svg>`;
 }
 function charge(ch,C){ // figura centrada en (0,0), caja aprox. 40x40
