@@ -16,7 +16,7 @@ window.ECON={
 "horda-de-dod": "Madera de selva tropical, vendida en un mercado negro famoso",
 "reino-de-dohzan": "Comercio del Golfo Dorado y metales enanos Kharargun",
 "reino-de-dravenia": "Barcos de guerra rápidos, de sus astilleros de Lightle",
-"gran-ducado-de-dravonum": "Madera de selva y peajes del Estrecho de Diral",
+"gran-ducado-de-dravonum": "Madera de selva y tráfico de sus ríos",
 "reino-de-duzord": "Madera de bosque y armas de guerreros de clan",
 "khanato-de-edorium": "Metales y manufacturas del Imperio Edoriano, y tributo de los Phax sometidos",
 "reino-de-ekavar": "Rutas marítimas del Mar de Kohna y escolta naval",
