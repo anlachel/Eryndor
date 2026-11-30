@@ -501,6 +501,75 @@ function linkify(root){
 const xobs=new MutationObserver(recs=>{xobs.disconnect(); try{recs.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)linkify(n)}))}finally{xobs.observe(main,{childList:true,subtree:true})}});
 xobs.observe(main,{childList:true,subtree:true});
 
+
+/* --- generador de personajes --- */
+const PJ_RAROS=[['Infernis','infernis'],['Drakona','drakona'],['Firbolg','firbolg'],['Fungril','fungril'],['Ribbet','ribbet'],['Simiah','simiah'],['Fauno','faun'],['Galapa','galapa']];
+const PJ_ET={1:'kelaq',2:'larthalas',3:'shardak',4:'halflings',5:'gatharb',6:'khazadur',7:'phax',8:'mozgur',9:'kaorianos',10:'kolvorn',11:'gunzirba',12:'kharargun',13:'smot',14:'anor',15:'dail',16:'yundur',17:'edorianos'};
+const PJ_CLASES=['Bardo','Druida','Guardián','Guerrero','Hechicero','Mago','Pícaro','Ranger','Serafín'];
+const pjRel=n=>/^Fe tradicional/.test(n)?n.replace(/ ·\s*/,' ').replace(/\s*\(.*\)$/,''):/^Dulandir/.test(n)?'Espíritus de Dulandir':n;
+function pjGen(C){
+  const rnd=Math.random, pick=a=>a[Math.floor(rnd()*a.length)];
+  const wpick=(a,w)=>{const t=a.reduce((s,x)=>s+w(x),0);let r=rnd()*t;for(const x of a){r-=w(x);if(r<0)return x}return a[a.length-1]};
+  const rare=rnd()<.10; let pueblo=null,asc,nat,prob=null,share=null;
+  if(rare){const r=pick(PJ_RAROS);asc=r[0];nat=pick(N);prob=1/N.length}
+  else{
+    pueblo=pick(P);
+    const eid=+Object.keys(PJ_ET).find(k=>PJ_ET[k]===pueblo.id);
+    const pc=n=>{const e=C.est[n.id];const x=e&&e.c.find(q=>q[0]===eid);return x?x[1]:0};
+    const list=N.filter(n=>pc(n)>0), tot=list.reduce((s,n)=>s+pc(n),0);
+    nat=wpick(list,pc); share=pc(nat); prob=share/tot;
+    const m=window.JUEGO&&JUEGO.ascendencias.mapa.find(x=>x[1].includes(pueblo.id)); asc=m?m[0]:'';
+  }
+  const e=C.est[nat.id], names=new Map();
+  e.r.forEach(([id,pct])=>{const nm=C.rn[id]; names.set(nm,(names.get(nm)||0)+pct)});
+  let maj=[...names].filter(x=>x[1]>=30); if(!maj.length) maj=[[...names].sort((a,b)=>b[1]-a[1])[0]];
+  const majN=new Set(maj.map(x=>x[0])), godNames=[...G.map(g=>g.name),...window.RELIGION.primigenios.map(q=>q.name)];
+  let rel,mayor=rnd()<.5;
+  const otras=godNames.filter(x=>!majN.has(x));
+  if(mayor||!otras.length) rel=wpick(maj,x=>x[1])[0]; else {rel=pick(otras);mayor=false}
+  const g=G.find(x=>x.name===rel)||window.RELIGION.primigenios.find(q=>q.name===rel);
+  return {rare,pueblo,asc,nat,prob,share,clase:pick(PJ_CLASES),rel,relMayor:mayor,relId:g?(g.id||norm(g.name)):null};
+}
+window.pjGen=pjGen;
+views.personaje=()=>`
+<p class="eyebrow">Para jugadores y Director de Juego</p><h1>Personaje aleatorio</h1>
+<p class="lead prose">Sortea un personaje de Eryndor: pueblo, nación, religión y clase de Daggerheart.</p>
+<p><button class="btn" id="pjgo">🎲 Generar personaje</button> <button class="btn" id="pjcopy">Copiar</button></p>
+<div id="pjout" aria-live="polite"></div>
+<h2>Últimos sorteos</h2><ol id="pjhist" class="muted"></ol>
+<details class="gobwrap"><summary>¿Cómo se sortea?</summary><div class="prose">
+<ol>
+<li><strong>Pueblo:</strong> el 90 % de las veces es uno de los diecisiete pueblos habituales de Eryndor (todos con la misma probabilidad). El otro 10 % es una de las especies poco comunes de la lista de abajo, también con la misma probabilidad.</li>
+<li><strong>Clase:</strong> las nueve clases de Daggerheart tienen la misma probabilidad (${PJ_CLASES.join(', ')}).</li>
+<li><strong>Nación:</strong> para un pueblo habitual, la probabilidad de cada nación es proporcional al porcentaje que ese pueblo representa en ella. Las especies poco comunes pueden salir de cualquier nación, con la misma probabilidad.</li>
+<li><strong>Religión:</strong> la mitad de las veces es una religión mayoritaria de la nación sorteada (las que reúnen al menos el 30 % de sus habitantes, ponderadas por su peso; si ninguna llega, la más extendida). El resto de las veces es cualquier otra religión de Eryndor (los dioses de la sección Religión), todas con la misma probabilidad.</li>
+</ol></div></details>
+<h2>Especies poco comunes</h2>
+<div class="prose"><p>${PJ_RAROS.map(r=>`<strong>${esc(r[0])}</strong>`).join(', ')}. Salen un 10 % de las veces y no suelen ser aceptados ni bienvenidos allá donde llegan.</p></div>`;
+views.personaje.after=()=>{
+  const hist=window._pjHist=window._pjHist||[];
+  const fmt=x=>(x.rare?`${x.asc} (especie poco común)`:x.pueblo.name_short||x.pueblo.name);
+  const txt=x=>`${fmt(x)} · ${x.clase} · ${x.nat.name} · ${pjRel(x.rel)}`;
+  const show=x=>{
+    const pc=v=>(v*100).toFixed(v<.1?1:0).replace('.',',')+' %';
+    $('#pjout').innerHTML=`<div class="card hc" style="display:block">${window.Heraldica&&Heraldica.get(x.nat.id)?`<span class="hthumb">${Heraldica.shield(Heraldica.get(x.nat.id),56)}</span>`:''}
+<h2 style="margin-top:0">${x.rare?esc(x.asc):`<a href="#/pueblos/${x.pueblo.id}">${esc(x.pueblo.name_short||x.pueblo.name)}</a>`} · ${esc(x.clase)}</h2>
+<dl class="facts"><dt>Pueblo</dt><dd>${x.rare?`${esc(x.asc)} <span class="muted">(especie poco común)</span>`:`${esc(x.pueblo.name)}`}</dd>
+<dt>Ascendencia</dt><dd>${esc(x.asc)}</dd>
+<dt>Clase</dt><dd>${esc(x.clase)}</dd>
+<dt>Nación</dt><dd><a href="#/naciones/${x.nat.id}">${esc(x.nat.name)}</a> <span class="muted">(probabilidad ${pc(x.prob)}${x.rare?', cualquier nación':`; ${esc(x.pueblo.name_short||x.pueblo.name)} son el ${x.share} % de su población`})</span></dd>
+<dt>Religión</dt><dd>${x.relId?`<a href="#/religion/${x.relId}">${esc(pjRel(x.rel))}</a>`:esc(pjRel(x.rel))} <span class="muted">(${x.relMayor?'una de las mayoritarias de la nación':'otra religión de Eryndor'})</span></dd></dl></div>`;
+    window._pjLast=x;
+  };
+  const paint=()=>{$('#pjhist').innerHTML=hist.slice(0,8).map(x=>`<li>${esc(txt(x))}</li>`).join('')||'<li>Aún no hay sorteos.</li>'};
+  loadCapas(()=>{
+    const go=()=>{const x=pjGen(window.CAPAS);hist.unshift(x);if(hist.length>20)hist.pop();show(x);paint()};
+    $('#pjgo').onclick=go;
+    $('#pjcopy').onclick=()=>{const x=window._pjLast;if(!x)return;const s=txt(x);(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).catch(()=>{}).finally(()=>{$('#pjcopy').textContent='Copiado';setTimeout(()=>{const b=$('#pjcopy');if(b)b.textContent='Copiar'},1200)})};
+    go();
+  });
+};
+
 const notFound=()=>`<h1>No encontrado</h1><p>Esta página no existe. <a href="#/">Volver al inicio</a></p>`;
 
 /* ---------- router ---------- */
@@ -514,13 +583,13 @@ function route(){
   else if(a==='religion'&&b&&(G.some(g=>g.id===b)||window.RELIGION.primigenios.some(p=>norm(p.name)===b))) {v=views.dios(b);after=credoAfter}
   else if(a==='naciones'&&b){v=views.nacion(b);after=()=>views.nacion.after(b)}
   else if(a==='mapa'){v=views.mapa();after=()=>views.mapa.after(b)}
-  else if(views[a]&&['mundo','religion','pueblos','naciones','historia'].includes(a)){v=views[a]();after=views[a].after}
+  else if(views[a]&&['mundo','religion','pueblos','naciones','historia','personaje'].includes(a)){v=views[a]();after=views[a].after}
   else v=notFound();
   main.innerHTML=v; if(after) after();
   $$('nav a').forEach(x=>x.classList.toggle('on',x.dataset.r===a));
   $('nav').classList.remove('open'); $('.burger').setAttribute('aria-expanded','false');
   window.scrollTo(0,0); if(a==='religion'&&!b&&godBack&&godLast){const el=document.querySelector('.god[data-id="'+godLast+'"]'); if(el) el.scrollIntoView({block:'center'});} godBack=(a==='religion'&&!!b); main.focus({preventScroll:true});
-  document.title=(a?(({mundo:'El Mundo',religion:'Religión',pueblos:'Pueblos',naciones:'Naciones',mapa:'Mapa',historia:'Historia'}[a]||'')+' · '):'')+'La Barrera de Eryndor';
+  document.title=(a?(({mundo:'El Mundo',religion:'Religión',pueblos:'Pueblos',naciones:'Naciones',mapa:'Mapa',historia:'Historia',personaje:'Personaje'}[a]||'')+' · '):'')+'La Barrera de Eryndor';
 }
 window.addEventListener('hashchange',route);
 $('.burger').onclick=e=>{const o=$('nav').classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o)};
