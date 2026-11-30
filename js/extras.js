@@ -238,10 +238,10 @@ function buildEvents(){if(EVT)return EVT;const raw=[];
   /* Un mismo hecho contado desde varias naciones (o en varias frases de una) se fusiona en una sola entrada */
   const par=raw.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i]));
   for(let i=0;i<raw.length;i++)for(let j=i+1;j<raw.length;j++){const a=raw[i],b=raw[j];if(!nearCr(a,b))continue;
-    if(a.y<0&&!/d\.B\./.test(a.s))continue;
+    if(a.n!==b.n&&a.y<0&&!/d\.B\./.test(a.s))continue;
     const A=capsCr(a.s),B=capsCr(b.s);let k=0;A.forEach(t=>B.has(t)&&k++);let ok=false;
     if(a.n!==b.n)ok=mentCr(a.s,b.n)&&mentCr(b.s,a.n)&&k>=1;
-    else if(a.y===b.y){const own=new Set([norm(short(a.n)),norm(a.n.group||'')]);let k2=0;A.forEach(t=>B.has(t)&&!own.has(t)&&k2++);ok=k2>=2||(b.idx===a.idx+1&&/^(Este|Esta|Estos|Estas|Ese|Esa)\s/.test(b.s))}
+    else ok=a.y===b.y;
     if(ok)par[f(j)]=f(i)}
   const G=new Map();raw.forEach((e,i)=>{const r=f(i);(G.get(r)||G.set(r,[]).get(r)).push(e)});
   EVT=[...G.values()].map(g=>{const main=g.reduce((a,b)=>b.s.length>a.s.length?b:a);const ns=[];g.forEach(e=>{if(!ns.includes(e.n))ns.push(e.n)});
