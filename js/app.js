@@ -620,7 +620,7 @@ function pjSheet(x){
 </div></div>`;
 }
 
-window.pjGen=pjGen;window.pjSheet=pjSheet;
+window.pjGen=pjGen;window.pjRelName=pjRel;window.pjSheet=pjSheet;
 views.personaje=()=>`
 <p class="eyebrow">Para jugadores y Director de Juego</p><h1>Personaje aleatorio</h1>
 <p class="lead prose">Sortea un personaje de Eryndor: pueblo, nación, religión y clase de Daggerheart.</p>
@@ -692,12 +692,13 @@ function route(){
   else if(a==='naciones'&&b){v=views.nacion(b);after=()=>views.nacion.after(b)}
   else if(a==='mapa'){v=views.mapa();after=()=>views.mapa.after(b)}
   else if(views[a]&&['mundo','religion','pueblos','naciones','historia','personaje'].includes(a)){v=views[a]();after=views[a].after}
+  else if(window.EXTRA&&typeof window.EXTRA[a]==='function'){const X=window.EXTRA[a];v=X(b);after=X.after?()=>X.after(b):null}
   else v=notFound();
   main.innerHTML=v; if(after) after();
-  $$('nav a').forEach(x=>x.classList.toggle('on',x.dataset.r===a));
+  $$('nav a').forEach(x=>x.classList.toggle('on',x.dataset.r===a||(x.dataset.r==='herramientas'&&['nombres','buscar','cronologia','relaciones'].includes(a))));
   $('nav').classList.remove('open'); $('.burger').setAttribute('aria-expanded','false');
   window.scrollTo(0,0); if(a==='religion'&&!b&&godBack&&godLast){const el=document.querySelector('.god[data-id="'+godLast+'"]'); if(el) el.scrollIntoView({block:'center'});} godBack=(a==='religion'&&!!b); main.focus({preventScroll:true});
-  document.title=(a?(({mundo:'El Mundo',religion:'Religión',pueblos:'Pueblos',naciones:'Naciones',mapa:'Mapa',historia:'Historia',personaje:'Personaje'}[a]||'')+' · '):'')+'La Barrera de Eryndor';
+  document.title=(a?(({mundo:'El Mundo',religion:'Religión',pueblos:'Pueblos',naciones:'Naciones',mapa:'Mapa',historia:'Historia',personaje:'Personaje',...((window.EXTRA||{}).titles||{})}[a]||'')+' · '):'')+'La Barrera de Eryndor';
 }
 window.addEventListener('hashchange',route);
 $('.burger').onclick=e=>{const o=$('nav').classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',o)};
