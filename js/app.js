@@ -574,11 +574,11 @@ function pjSheet(x){
 <div class="row3">
  <div class="box"><label>Puntos de Golpe</label><div class="bxs">${bxs(pg)}</div></div>
  <div class="box"><label>Estrés</label><div class="bxs">${bxs(es)}</div></div>
- <div class="box"><label>Esperanza</label><div class="bxs">${bxs(6,2)}</div><small>${esc(K.esp[0])}: ${esc(K.esp[1])}</small></div>
+ <div class="box"><label>Esperanza</label><div class="bxs">${bxs(6)}</div><small>${esc(K.esp[0])}: ${esc(K.esp[1])}</small></div>
 </div>
 <div class="row2">
  <div class="box"><label>Experiencias</label><div class="xp">${ln('')}<b>+2</b></div><div class="xp">${ln('')}<b>+2</b></div><small>Gasta 1 Esperanza para usar una Experiencia o ayudar a un aliado.</small>
-  <label class="mt">Oro</label><div class="gold"><span>Puñados ${bxs(1,1)}${bxs(9)}</span><span>Bolsas ${bxs(10)}</span><span>Cofre ${bxs(1)}</span></div></div>
+  <label class="mt">Oro</label><div class="gold"><span>Puñados ${bxs(10)}</span><span>Bolsas ${bxs(10)}</span><span>Cofre ${bxs(1)}</span></div></div>
  <div class="box"><label>Armas activas · Competencia 1</label>
   <small>Principal</small>${arma(W)}<small>Secundaria</small>${arma(W2)}
   <label class="mt">Armadura activa</label><div class="wp"><b>${A[0]}</b> <span>Umbrales ${A[1]}/${A[2]} · Puntuación ${A[3]}</span>${A[4]?`<small>${A[4]}</small>`:''}</div></div>
