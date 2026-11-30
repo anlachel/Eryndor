@@ -518,17 +518,26 @@ function pjCom(nat,asc){
   for(const k in w){r-=w[k];if(r<=0){id=k;break}}
   return {id,prob:w[id]/tot};
 }
-function pjGen(C){
+function pjGen(C,fix){
+  fix=fix||{};
   const rnd=Math.random, pick=a=>a[Math.floor(rnd()*a.length)];
   const wpick=(a,w)=>{const t=a.reduce((s,x)=>s+w(x),0);let r=rnd()*t;for(const x of a){r-=w(x);if(r<0)return x}return a[a.length-1]};
-  const rare=rnd()<.10; let pueblo=null,asc,nat,prob=null,share=null;
-  if(rare){const r=pick(PJ_RAROS);asc=r[0];nat=pick(N);prob=1/N.length}
-  else{
-    pueblo=pick(P);
-    const eid=+Object.keys(PJ_ET).find(k=>PJ_ET[k]===pueblo.id);
-    const pc=n=>{const e=C.est[n.id];const x=e&&e.c.find(q=>q[0]===eid);return x?x[1]:0};
-    const list=N.filter(n=>pc(n)>0), tot=list.reduce((s,n)=>s+pc(n),0);
-    nat=wpick(list,pc); share=pc(nat); prob=share/tot;
+  const eidOf=p=>+Object.keys(PJ_ET).find(k=>PJ_ET[k]===p.id);
+  const pcOf=(n,p)=>{const e=C.est[n.id];const x=e&&e.c.find(q=>q[0]===eidOf(p));return x?x[1]:0};
+  const fnat=fix.nat?N.find(n=>n.id===fix.nat):null;
+  let rare,rsp=null,pueblo=null,asc,nat,prob=null,share=null;
+  if(fix.pueblo&&fix.pueblo.startsWith('r:')){rare=true;rsp=PJ_RAROS.find(r=>r[0]===fix.pueblo.slice(2))}
+  else if(fix.pueblo){rare=false;pueblo=P.find(p=>p.id===fix.pueblo.slice(2))}
+  else rare=rnd()<.10;
+  if(rare){
+    if(!rsp)rsp=pick(PJ_RAROS); asc=rsp[0]; nat=fnat||pick(N); prob=fnat?null:1/N.length;
+  }else{
+    if(!pueblo){const l=fnat?P.filter(p=>pcOf(fnat,p)>0):[]; pueblo=l.length?wpick(l,p=>pcOf(fnat,p)):pick(P)}
+    if(fnat){nat=fnat;share=pcOf(nat,pueblo)}
+    else{
+      const list=N.filter(n=>pcOf(n,pueblo)>0), tot=list.reduce((s,n)=>s+pcOf(n,pueblo),0);
+      nat=wpick(list,n=>pcOf(n,pueblo)); share=pcOf(nat,pueblo); prob=share/tot;
+    }
     const m=window.JUEGO&&JUEGO.ascendencias.mapa.find(x=>x[1].includes(pueblo.id)); asc=m?m[0]:'';
   }
   const e=C.est[nat.id], names=new Map();
@@ -537,11 +546,14 @@ function pjGen(C){
   const majN=new Set(maj.map(x=>x[0])), godNames=[...G.map(g=>g.name),...window.RELIGION.primigenios.map(q=>q.name)];
   let rel,mayor=rnd()<.5;
   const otras=godNames.filter(x=>!majN.has(x));
-  if(mayor||!otras.length) rel=wpick(maj,x=>x[1])[0]; else {rel=pick(otras);mayor=false}
+  if(fix.rel){rel=fix.rel;mayor=majN.has(rel)}
+  else if(mayor||!otras.length) rel=wpick(maj,x=>x[1])[0]; else {rel=pick(otras);mayor=false}
   const g=G.find(x=>x.name===rel)||window.RELIGION.primigenios.find(q=>q.name===rel);
-  const clase=pick(PJ_CLASES), K=window.PJ&&PJ.clases[clase], sub=K?pick(K.sub):null;
+  let clase=fix.clase||pick(PJ_CLASES);
+  if(fix.sub&&window.PJ){const c=PJ_CLASES.find(k=>PJ.clases[k].sub.some(s=>s[0]===fix.sub)); if(c)clase=c}
+  const K=window.PJ&&PJ.clases[clase], sub=K?(K.sub.find(s=>s[0]===fix.sub)||pick(K.sub)):null;
   let cartas=[]; if(K){const pool=K.dom.flatMap(d=>PJ.dominios[d].map(c=>[c[0],c[1],c[2],d])); while(cartas.length<2){const c=pick(pool); if(!cartas.includes(c)) cartas.push(c)}}
-  return {rare,pueblo,asc,nat,prob,share,clase,sub,com:pjCom(nat,asc),cartas,pocion:rnd()<.5?'salud':'estres',obj:K?pick(K.obj):'',rel,relMayor:mayor,relId:g?(g.id||norm(g.name)):null};
+  return {rare,pueblo,asc,nat,prob,share,clase,sub,com:fix.com?{id:fix.com,prob:null}:pjCom(nat,asc),fx:fix,cartas,pocion:rnd()<.5?'salud':'estres',obj:K?pick(K.obj):'',rel,relMayor:mayor,relId:g?(g.id||norm(g.name)):null};
 }
 
 const pjSub=s=>s?`${(PJ.subes[s[0]]||s[0])} <span class="muted">(${s[0]})</span>`:'';
@@ -612,6 +624,15 @@ window.pjGen=pjGen;window.pjSheet=pjSheet;
 views.personaje=()=>`
 <p class="eyebrow">Para jugadores y Director de Juego</p><h1>Personaje aleatorio</h1>
 <p class="lead prose">Sortea un personaje de Eryndor: pueblo, nación, religión y clase de Daggerheart.</p>
+<details class="gobwrap" id="pjfixw" open><summary>Fijar parámetros (el resto se sortea)</summary>
+<div class="pj-fix" id="pjfix">
+<label>Pueblo<select id="fx-pueblo"><option value="">🎲 Aleatorio</option><optgroup label="Pueblos habituales">${P.map(p=>`<option value="p:${esc(p.id)}">${esc(p.name_short||p.name)}</option>`).join('')}</optgroup><optgroup label="Especies poco comunes">${PJ_RAROS.map(r=>`<option value="r:${esc(r[0])}">${esc(r[0])}</option>`).join('')}</optgroup></select></label>
+<label>Nación<select id="fx-nat"><option value="">🎲 Aleatoria</option>${[...N].sort((a,b)=>a.name.localeCompare(b.name,'es')).map(n=>`<option value="${esc(n.id)}">${esc(n.name)}</option>`).join('')}</select></label>
+<label>Clase<select id="fx-clase"><option value="">🎲 Aleatoria</option>${PJ_CLASES.map(c=>`<option>${c}</option>`).join('')}</select></label>
+<label>Subclase<select id="fx-sub"><option value="">🎲 Aleatoria</option>${window.PJ?PJ_CLASES.map(c=>`<optgroup label="${c}">${PJ.clases[c].sub.map(s=>`<option value="${esc(s[0])}">${esc(PJ.subes[s[0]]||s[0])}</option>`).join('')}</optgroup>`).join(''):''}</select></label>
+<label>Comunidad<select id="fx-com"><option value="">🎲 Aleatoria</option>${window.PJ?Object.keys(PJ.comunidades).map(k=>`<option value="${k}">${esc(PJ.comunidades[k][0])} (${k})</option>`).join(''):''}</select></label>
+<label>Religión<select id="fx-rel"><option value="">🎲 Aleatoria</option>${[...G.map(g=>g.name),...window.RELIGION.primigenios.map(q=>q.name)].map(n=>`<option value="${esc(n)}">${esc(pjRel(n))}</option>`).join('')}</select></label>
+</div><p><button class="btn" id="pjreset" type="button">Restablecer todo a aleatorio</button></p></details>
 <p><button class="btn" id="pjgo">🎲 Generar personaje</button> <button class="btn" id="pjcopy">Copiar</button> <button class="btn" id="pjprint">🖨 Imprimir ficha</button></p>
 <div id="pjout" aria-live="polite"></div>
 <div id="pjsheet" class="pj-printarea"></div>
@@ -621,6 +642,7 @@ views.personaje=()=>`
 <li><strong>Pueblo:</strong> el 90 % de las veces es uno de los diecisiete pueblos habituales de Eryndor (todos con la misma probabilidad). El otro 10 % es una de las especies poco comunes de la lista de abajo, también con la misma probabilidad.</li>
 <li><strong>Clase:</strong> las nueve clases de Daggerheart tienen la misma probabilidad (${PJ_CLASES.join(', ')}).</li>
 <li><strong>Nación:</strong> para un pueblo habitual, la probabilidad de cada nación es proporcional al porcentaje que ese pueblo representa en ella. Las especies poco comunes pueden salir de cualquier nación, con la misma probabilidad.</li>
+<li><strong>Parámetros fijos:</strong> puedes fijar cualquiera de los seis (pueblo, nación, clase, subclase, comunidad, religión) y el resto se sortea respetando lo fijado. Si fijas solo la nación, el pueblo se sortea según el porcentaje de cada pueblo en ella; si fijas solo el pueblo, la nación se sortea como arriba; la comunidad sigue pesándose según la nación.</li>
 <li><strong>Religión:</strong> la mitad de las veces es una religión mayoritaria de la nación sorteada (las que reúnen al menos el 30 % de sus habitantes, ponderadas por su peso; si ninguna llega, la más extendida). El resto de las veces es cualquier otra religión de Eryndor (los dioses de la sección Religión), todas con la misma probabilidad.</li>
 </ol></div></details>
 <h2>Especies poco comunes</h2>
@@ -636,15 +658,20 @@ views.personaje.after=()=>{
 <dl class="facts"><dt>Pueblo</dt><dd>${x.rare?`${esc(x.asc)} <span class="muted">(especie poco común)</span>`:`${esc(x.pueblo.name)}`}</dd>
 <dt>Ascendencia</dt><dd>${esc(x.asc)}</dd>
 <dt>Clase</dt><dd>${esc(x.clase)}${x.sub?` · ${pjSub(x.sub)}`:''}</dd>
-<dt>Comunidad</dt><dd>${esc(PJ.comunidades[x.com.id][0])} <span class="muted">(${esc(x.com.id)}; probabilidad ${pc(x.com.prob)} según la nación)</span></dd>
-<dt>Nación</dt><dd><a href="#/naciones/${x.nat.id}">${esc(x.nat.name)}</a> <span class="muted">(probabilidad ${pc(x.prob)}${x.rare?', cualquier nación':`; ${esc(x.pueblo.name_short||x.pueblo.name)} son el ${x.share} % de su población`})</span></dd>
+<dt>Comunidad</dt><dd>${esc(PJ.comunidades[x.com.id][0])} <span class="muted">(${esc(x.com.id)}${x.com.prob==null?'; fijada':'; probabilidad '+pc(x.com.prob)+' según la nación'})</span></dd>
+<dt>Nación</dt><dd><a href="#/naciones/${x.nat.id}">${esc(x.nat.name)}</a> <span class="muted">(${x.fx&&x.fx.nat?(x.rare||!x.share?'fijada':`fijada; ${esc(x.pueblo.name_short||x.pueblo.name)} son el ${x.share} % de su población`):`probabilidad ${pc(x.prob)}${x.rare?', cualquier nación':`; ${esc(x.pueblo.name_short||x.pueblo.name)} son el ${x.share} % de su población`}`})</span></dd>
 <dt>Religión</dt><dd>${x.relId?`<a href="#/religion/${x.relId}">${esc(pjRel(x.rel))}</a>`:esc(pjRel(x.rel))} <span class="muted">(${x.relMayor?'una de las mayoritarias de la nación':'otra religión de Eryndor'})</span></dd></dl></div>`;
     window._pjLast=x; if(window.PJ&&x.sub) $('#pjsheet').innerHTML=pjSheet(x);
   };
   const paint=()=>{$('#pjhist').innerHTML=hist.slice(0,8).map(x=>`<li>${esc(txt(x))}</li>`).join('')||'<li>Aún no hay sorteos.</li>'};
   loadCapas(()=>{
-    const go=()=>{const x=pjGen(window.CAPAS);hist.unshift(x);if(hist.length>20)hist.pop();show(x);paint()};
+    const fixv=()=>{const g=id=>$('#'+id).value, f={};[['pueblo','fx-pueblo'],['nat','fx-nat'],['clase','fx-clase'],['sub','fx-sub'],['com','fx-com'],['rel','fx-rel']].forEach(([k,id])=>{if(g(id))f[k]=g(id)});return f};
+    const go=()=>{const x=pjGen(window.CAPAS,fixv());hist.unshift(x);if(hist.length>20)hist.pop();show(x);paint()};
     $('#pjgo').onclick=go;
+    const subClase=v=>PJ_CLASES.find(c=>PJ.clases[c].sub.some(s=>s[0]===v))||'';
+    $('#fx-sub').onchange=e=>{const c=subClase(e.target.value);if(c)$('#fx-clase').value=c};
+    $('#fx-clase').onchange=e=>{const s=$('#fx-sub').value;if(s&&subClase(s)!==e.target.value)$('#fx-sub').value=''};
+    $('#pjreset').onclick=()=>{$$('#pjfix select').forEach(s=>s.value='')};
     $('#pjcopy').onclick=()=>{const x=window._pjLast;if(!x)return;const s=txt(x);(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).catch(()=>{}).finally(()=>{$('#pjcopy').textContent='Copiado';setTimeout(()=>{const b=$('#pjcopy');if(b)b.textContent='Copiar'},1200)})};
     $('#pjprint').onclick=()=>window.print();
     go();
