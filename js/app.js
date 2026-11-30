@@ -35,7 +35,7 @@ views.home=()=>`
   <div>
     <p class="eyebrow">Zyralis · Eryndor</p>
     <h1>La Barrera de Eryndor</h1>
-    <p class="lead">Hace más de dos mil años, una cortina de luz lila cerró un continente entero al resto del mundo. Desde entonces, sus pueblos viven encerrados con sus rencores, sus dioses y una historia que casi nadie recuerda bien.</p>
+    <p class="lead">Hace más de trescientos años, una cortina de luz lila cerró un continente entero al resto del mundo. Desde entonces, sus pueblos viven encerrados con sus rencores, sus dioses y una historia que casi nadie recuerda bien.</p>
     <p class="lead">Aquí encontrarás lo que un habitante de Eryndor puede saber sobre su mundo.</p>
     <p><a class="btn" href="#/historia" style="display:inline-block;padding:.6rem 1.2rem;border:1px solid var(--gold);border-radius:999px;font:700 .85rem var(--sans);letter-spacing:.08em;text-transform:uppercase">Empezar por la historia</a></p>
   </div>
@@ -205,7 +205,7 @@ views.dios=id=>{
 /* --- pueblos --- */
 views.pueblos=()=>`
 <p class="eyebrow">Gentes de Eryndor</p><h1>Pueblos</h1>
-<p class="lead prose">Diecisiete pueblos comparten Eryndor, algunos nacidos en él y otros llegados hace más de tres mil años. Todos llevan más de dos mil años viviendo bajo la misma Barrera.</p>
+<p class="lead prose">Diecisiete pueblos comparten Eryndor, algunos nacidos en él y otros llegados hace más de mil trescientos años. Todos llevan más de trescientos años viviendo bajo la misma Barrera.</p>
 ${video('pueblos','Los pueblos de Eryndor')}
 <div class="grid" style="margin-top:1rem">${P.map(p=>`<a class="card" href="#/pueblos/${p.id}">${pimg(p.id)}<span class="k">${esc(p.kind)}</span><h3>${esc(p.name_short)}</h3><p><em>${esc(p.epithet)}</em></p></a>`).join('')}</div>
 <h2 style="margin-top:2rem">Otras especies</h2>
