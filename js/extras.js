@@ -220,8 +220,12 @@ viewBuscar.after=q=>{
 
 /* ================= CRONOLOGÍA ================= */
 let EVT=null;
-function buildEvents(){if(EVT)return EVT;EVT=[];
-  N.forEach(n=>sentences(nText(n)).forEach(s=>{
+const GEN_CR=new Set(['durante','guerra','horda','hordas','reino','campana','gran','invasion','tratado','unidas','historia','mayor','derrota','crisis','batalla']);
+const capsCr=s=>new Set((s.replace(/^\S+\s/,'').match(/[A-ZÁÉÍÓÚÑ][\wáéíóúñ’']{4,}/g)||[]).map(norm).filter(t=>!GEN_CR.has(t)));
+const mentCr=(s,n)=>{const k=norm(short(n));return k.length>=4&&new RegExp('(^|[^a-z])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z]|$)').test(norm(s))};
+const nearCr=(a,b)=>a.y===b.y||(a.y2&&b.y<=a.y2&&b.y>=a.y)||(b.y2&&a.y<=b.y2&&b.y>=a.y);
+function buildEvents(){if(EVT)return EVT;const raw=[];
+  N.forEach(n=>sentences(nText(n)).forEach((s,idx)=>{
     let y=null,y2=null,m;
     if((m=s.match(/\((\d{1,3}) d\.B\.\)/)))y=+m[1];
     else if((m=s.match(/años (\d{1,3})\s*-\s*(\d{1,3}) d\.B\./))){y=+m[1];y2=+m[2]}
@@ -229,8 +233,19 @@ function buildEvents(){if(EVT)return EVT;EVT=[];
     else if((m=s.match(/([\d.]+) a\.B\./)))y=-parseInt(m[1].replace(/\./g,''),10);
     else if((m=s.match(/hace (?:aproximadamente |casi |más de |unos |alrededor de )?([\d.]+) años/)))y=315-parseInt(m[1].replace(/\./g,''),10);
     else if((m=s.match(/hace (?:aproximadamente |casi |más de |unos )?(\w+) años/))){const w={dos:2,tres:3,cuatro:4,cinco:5,diez:10,veinte:20,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100}[m[1]];if(w)y=315-w}
-    if(y!==null&&!isNaN(y)) EVT.push({y,y2,n,s});
+    if(y!==null&&!isNaN(y)) raw.push({y,y2,n,s,idx});
   }));
+  /* Un mismo hecho contado desde varias naciones (o en varias frases de una) se fusiona en una sola entrada */
+  const par=raw.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i]));
+  for(let i=0;i<raw.length;i++)for(let j=i+1;j<raw.length;j++){const a=raw[i],b=raw[j];if(!nearCr(a,b))continue;
+    if(a.y<0&&!/d\.B\./.test(a.s))continue;
+    const A=capsCr(a.s),B=capsCr(b.s);let k=0;A.forEach(t=>B.has(t)&&k++);let ok=false;
+    if(a.n!==b.n)ok=mentCr(a.s,b.n)&&mentCr(b.s,a.n)&&k>=1;
+    else if(a.y===b.y){const own=new Set([norm(short(a.n)),norm(a.n.group||'')]);let k2=0;A.forEach(t=>B.has(t)&&!own.has(t)&&k2++);ok=k2>=2||(b.idx===a.idx+1&&/^(Este|Esta|Estos|Estas|Ese|Esa)\s/.test(b.s))}
+    if(ok)par[f(j)]=f(i)}
+  const G=new Map();raw.forEach((e,i)=>{const r=f(i);(G.get(r)||G.set(r,[]).get(r)).push(e)});
+  EVT=[...G.values()].map(g=>{const main=g.reduce((a,b)=>b.s.length>a.s.length?b:a);const ns=[];g.forEach(e=>{if(!ns.includes(e.n))ns.push(e.n)});
+    return {y:Math.min(...g.map(e=>e.y)),y2:main.y2,n:main.n,ns,s:main.s,alts:g.filter(e=>e!==main),all:g};});
   EVT.sort((a,b)=>a.y-b.y);return EVT;}
 function viewCrono(){
   return `<p class="eyebrow">Historia</p><h1>Cronología por nación</h1>
@@ -242,10 +257,10 @@ function viewCrono(){
 <p class="muted" id="cr-c"></p><div id="cr-out"></div>`;}
 viewCrono.after=()=>{const E=buildEvents();
   const run=()=>{const n=$('#cr-n').value,a=+$('#cr-a').value,b=+$('#cr-b').value,t=norm($('#cr-t').value.trim());
-    const l=E.filter(e=>(!n||e.n.id===n)&&e.y>=a&&e.y<=b&&(!t||norm(e.s).includes(t)||norm(e.n.name).includes(t)));
+    const l=E.filter(e=>(!n||e.ns.some(x=>x.id===n))&&e.y>=a&&e.y<=b&&(!t||e.all.some(x=>norm(x.s).includes(t)||norm(x.n.name).includes(t))));
     $('#cr-c').textContent=l.length+' hechos';
     const mark=[[-1000,'Llegada de los pueblos'],[0,'La Barrera'],[315,'Hoy']].filter(m=>m[0]>=a&&m[0]<=b&&!n&&!t);
-    const rows=l.map(e=>({y:e.y,h:`<div class="card" style="display:block;margin:.4rem 0"><p class="muted" style="margin:0"><strong>${yr(e.y)}${e.y2?` – ${yr(e.y2)}`:''}</strong> · ${slink(e.n)}</p><p style="margin:.2rem 0">${esc(e.s)}</p></div>`}));
+    const rows=l.map(e=>({y:e.y,h:`<div class="card" style="display:block;margin:.4rem 0"><p class="muted" style="margin:0"><strong>${yr(e.y)}${e.y2?` – ${yr(e.y2)}`:''}</strong> · ${e.ns.map(slink).join(' · ')}</p><p style="margin:.2rem 0">${esc(e.s)}</p>${e.alts.length?`<details style="margin:.2rem 0"><summary class="muted">Cómo lo cuentan otras versiones (${e.alts.length})</summary>${e.alts.map(x=>`<p style="margin:.3rem 0"><span class="muted">${slink(x.n)}:</span> ${esc(x.s)}</p>`).join('')}</details>`:''}</div>`}));
     mark.forEach(m=>rows.push({y:m[0]-.5,h:`<h2 style="margin:1rem 0 .2rem">${esc(m[1])} · ${yr(m[0])}</h2>`}));
     rows.sort((x,y)=>x.y-y.y);$('#cr-out').innerHTML=rows.map(r=>r.h).join('')||'<p>Sin resultados.</p>';};
   ['#cr-n','#cr-a','#cr-b'].forEach(s=>$(s).onchange=run);$('#cr-t').oninput=run;run();};
