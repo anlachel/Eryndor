@@ -507,6 +507,17 @@ const PJ_RAROS=[['Infernis','infernis'],['Drakona','drakona'],['Firbolg','firbol
 const PJ_ET={1:'kelaq',2:'larthalas',3:'shardak',4:'halflings',5:'gatharb',6:'khazadur',7:'phax',8:'mozgur',9:'kaorianos',10:'kolvorn',11:'gunzirba',12:'kharargun',13:'smot',14:'anor',15:'dail',16:'yundur',17:'edorianos'};
 const PJ_CLASES=['Bardo','Druida','Guardián','Guerrero','Hechicero','Mago','Pícaro','Ranger','Serafín'];
 const pjRel=n=>/^Fe tradicional/.test(n)?n.replace(/ ·\s*/,' ').replace(/\s*\(.*\)$/,''):/^Dulandir/.test(n)?'Espíritus de Dulandir':n;
+
+const PJ_COMKW={Seaborne:['costa','mar ','puerto','isla','archipielago','oceano','naval','maritim','golfo','bahia','delta','navegante','pesca'],Ridgeborne:['montan','cordillera','sierra','picos','altiplano','cumbre','acantilado','meseta','risco','cima'],Wildborne:['bosque','selva','jungla','pantano','taiga','manglar','arbol','druid'],Wanderborne:['nomad','horda','caravan','estepa','desierto','errante','trashum'],Underborne:['subterr','cueva','caverna','mina','tunel','bajo tierra'],Highborne:['imperio','reino','monarqu','noble','corte ','principe','dinastia','aristocr','reina','rey '],Loreborne:['academia','biblioteca','universidad','erudit','sabio','archivo','conocimiento','escuela','colegio','escriba'],Orderborne:['justicia','ley','ejercito','militar','teocr','templo','clero','dogma','disciplina','legion','inquisi','orden '],Slyborne:['gremio','comerci','mercad','contraband','pirata','ladron','mafia','banco','corsario','oro ']};
+const PJ_COMASC={Enano:{Underborne:2,Ridgeborne:1},Goblin:{Underborne:1.5},Fungril:{Underborne:1.5,Wildborne:1},Halfling:{Wanderborne:.5},Hada:{Wildborne:1.5},Firbolg:{Wildborne:1.5},Ribbet:{Seaborne:1,Wildborne:1},Galapa:{Seaborne:1.5},Simiah:{Wildborne:1.5},Fauno:{Wildborne:1.5},Drakona:{Ridgeborne:1.5},Infernis:{Slyborne:.5}};
+function pjCom(nat,asc){
+  const s=norm([nat.name,nat.loc,nat.geo,nat.group,nat.govEth,nat.capital,nat.rel,nat.notes].join(' '))+' ';
+  const w={},why={};
+  Object.keys(PJ_COMKW).forEach(k=>{const h=PJ_COMKW[k].filter(q=>s.includes(q));why[k]=h;w[k]=.5+Math.min(h.length,3)+((PJ_COMASC[asc]||{})[k]||0)});
+  const tot=Object.values(w).reduce((a,b)=>a+b,0);let r=Math.random()*tot,id=Object.keys(w)[0];
+  for(const k in w){r-=w[k];if(r<=0){id=k;break}}
+  return {id,prob:w[id]/tot};
+}
 function pjGen(C){
   const rnd=Math.random, pick=a=>a[Math.floor(rnd()*a.length)];
   const wpick=(a,w)=>{const t=a.reduce((s,x)=>s+w(x),0);let r=rnd()*t;for(const x of a){r-=w(x);if(r<0)return x}return a[a.length-1]};
@@ -530,7 +541,7 @@ function pjGen(C){
   const g=G.find(x=>x.name===rel)||window.RELIGION.primigenios.find(q=>q.name===rel);
   const clase=pick(PJ_CLASES), K=window.PJ&&PJ.clases[clase], sub=K?pick(K.sub):null;
   let cartas=[]; if(K){const pool=K.dom.flatMap(d=>PJ.dominios[d].map(c=>[c[0],c[1],c[2],d])); while(cartas.length<2){const c=pick(pool); if(!cartas.includes(c)) cartas.push(c)}}
-  return {rare,pueblo,asc,nat,prob,share,clase,sub,cartas,pocion:rnd()<.5?'salud':'estres',obj:K?pick(K.obj):'',rel,relMayor:mayor,relId:g?(g.id||norm(g.name)):null};
+  return {rare,pueblo,asc,nat,prob,share,clase,sub,com:pjCom(nat,asc),cartas,pocion:rnd()<.5?'salud':'estres',obj:K?pick(K.obj):'',rel,relMayor:mayor,relId:g?(g.id||norm(g.name)):null};
 }
 
 const pjSub=s=>s?`${(PJ.subes[s[0]]||s[0])} <span class="muted">(${s[0]})</span>`:'';
@@ -545,14 +556,14 @@ function pjSheet(x){
   const arm=A[3]+(W2?W2[7]:0), bonus=(flags.gal?1:0)+(flags.stal?1:0);
   const may=A[1]+1+bonus, sev=A[2]+1+bonus, pg=K.pg+(flags.gig?1:0)+(flags.war?1:0), es=6+(flags.hum?1:0)+(flags.ven?1:0);
   const arma=(w,t)=>w?`<div class="wp"><b>${w[0]}</b> <span>${w[1]} · ${w[2]}</span> <span>1${w[3]} ${w[5]}</span>${w[6]?`<small>${w[6]}</small>`:''}</div>`:`<div class="wp muted">—</div>`;
-  const a=PJ.asc[A0]||[A0,[]], pu=window.JUEGO&&x.pueblo?JUEGO.equipo.pueblos.find(q=>q[0]===x.pueblo.id):null;
+  const CM=PJ.comunidades[x.com.id], a=PJ.asc[A0]||[A0,[]], pu=window.JUEGO&&x.pueblo?JUEGO.equipo.pueblos.find(q=>q[0]===x.pueblo.id):null;
   const nm=x.rare?x.asc:(x.pueblo.name_short||x.pueblo.name);
   const others=K.dom.flatMap(d=>PJ.dominios[d].map(c=>[c[0],d])).filter(c=>!x.cartas.some(y=>y[0]===c[0])).map(c=>c[0]+' ('+c[1]+')').join(' · ');
   const flag=window.Heraldica&&Heraldica.get(x.nat.id)?Heraldica.flag(Heraldica.get(x.nat.id),64):'';
   const ln=(ph,cls)=>`<input class="ln ${cls||''}" placeholder="${ph||''}" aria-label="${ph||'campo'}">`;
   return `<div class="pj-sheet"><div class="pj-pg">
 <div class="sh-top"><div><label>Nombre</label>${ln('')}</div><div><label>Pronombres</label>${ln('')}</div><div class="lv"><label>Nivel</label><b>1</b></div></div>
-<div class="sh-top"><div><label>Herencia (ascendencia)</label><b>${esc(a[0])}${x.rare?'':` · ${esc(nm)}`}</b></div><div><label>Comunidad</label>${ln('')}</div><div><label>Clase y subclase</label><b>${esc(x.clase)} · ${esc(pjSubTxt(sub))}</b> <small>(${esc(sub[0])})</small></div></div>
+<div class="sh-top"><div><label>Herencia (ascendencia)</label><b>${esc(a[0])}${x.rare?'':` · ${esc(nm)}`}</b></div><div><label>Comunidad</label><b>${esc(CM[0])}</b> <small>(${esc(x.com.id)})</small></div><div><label>Clase y subclase</label><b>${esc(x.clase)} · ${esc(pjSubTxt(sub))}</b> <small>(${esc(sub[0])})</small></div></div>
 <div class="sh-dom"><label>Dominios</label> ${K.dom.join(' y ')}</div>
 <div class="traits">${PJ.rasgos.map((r,i)=>`<div class="tr"><label>${r}</label><b>${sg(tr[i])}</b><small>${PJ.verbos[i].join(' · ')}</small></div>`).join('')}</div>
 <div class="row3">
@@ -580,6 +591,7 @@ function pjSheet(x){
 <div class="sh-top"><div><label>Nombre</label>${ln('')}</div><div><label>${esc(x.clase)} · ${esc(pjSubTxt(sub))}</label><b>${esc(A0)}${x.rare?'':' · '+esc(nm)}</b></div></div>
 <div class="box"><label>Rasgos de ascendencia (${esc(a[0])})</label>${a[1].map(r=>`<p><b>${esc(r[0])}.</b> ${esc(r[1])}</p>`).join('')}</div>
 <div class="box"><label>Rasgos de subclase: ${esc(pjSubTxt(sub))} (${esc(sub[0])})${sub[1]?` · Rasgo de lanzamiento: ${esc(sub[1])}`:''}</label><small>${esc(sub[2])}</small>${sub[3].map(r=>`<p><b>${esc(r[0])}.</b> ${esc(r[1])}</p>`).join('')}</div>
+<div class="box"><label>Rasgo de comunidad: ${esc(CM[0])} (${esc(x.com.id)})</label><small>${esc(CM[1])}</small><p><b>${esc(CM[2])}.</b> ${esc(CM[3])}</p></div>
 <div class="box"><label>Rasgo de Esperanza de ${esc(x.clase)}</label><p><b>${esc(K.esp[0])}.</b> ${esc(K.esp[1])}</p></div>
 <div class="box"><label>Cartas de dominio (equipo: hasta 5 · el resto, en la cámara)</label>
  <div class="cards">${x.cartas.map(c=>`<div class="dc"><b>${c[0]}</b><small>Nivel 1 · ${c[3]} · ${c[1]} · Coste de recuerdo ${c[2]}</small></div>`).join('')}<div class="dc">&nbsp;</div><div class="dc">&nbsp;</div><div class="dc">&nbsp;</div></div>
@@ -592,7 +604,7 @@ function pjSheet(x){
  <p><b>Pueblo:</b> ${esc(x.rare?x.asc+' (especie poco común)':x.pueblo.name)} · <b>Nación:</b> ${esc(x.nat.name)} · <b>Religión:</b> ${esc(pjRel(x.rel))}</p>
  ${pu?`<p><small>Equipo típico de su pueblo en Eryndor: armadura: ${esc(pu[1])}; armas: ${esc(pu[2])}.</small></p>`:''}
  <p class="q">Descripción (ropa, ojos, cuerpo, piel, actitud)${ln('','w')}</p></div>
-<p class="note">Valores de nivel 1 según el manual de Daggerheart. Rasgos, armas y armadura son las sugerencias de la clase; cámbialos como prefieras. Las cartas de dominio y la subclase se han sorteado.</p>
+<p class="note">Valores de nivel 1 según el manual de Daggerheart. Rasgos, armas y armadura son las sugerencias de la clase; cámbialos como prefieras. La subclase, la comunidad (según la nación) y las cartas de dominio se han sorteado.</p>
 </div></div>`;
 }
 
@@ -616,7 +628,7 @@ views.personaje=()=>`
 views.personaje.after=()=>{
   const hist=window._pjHist=window._pjHist||[];
   const fmt=x=>(x.rare?`${x.asc} (especie poco común)`:x.pueblo.name_short||x.pueblo.name);
-  const txt=x=>`${fmt(x)} · ${x.clase}${x.sub?' ('+pjSubTxt(x.sub)+')':''} · ${x.nat.name} · ${pjRel(x.rel)}`;
+  const txt=x=>`${fmt(x)} · ${x.com?PJ.comunidades[x.com.id][0]+' · ':''}${x.clase}${x.sub?' ('+pjSubTxt(x.sub)+')':''} · ${x.nat.name} · ${pjRel(x.rel)}`;
   const show=x=>{
     const pc=v=>(v*100).toFixed(v<.1?1:0).replace('.',',')+' %';
     $('#pjout').innerHTML=`<div class="card hc" style="display:block">${window.Heraldica&&Heraldica.get(x.nat.id)?`<span class="hthumb">${Heraldica.shield(Heraldica.get(x.nat.id),56)}</span>`:''}
@@ -624,6 +636,7 @@ views.personaje.after=()=>{
 <dl class="facts"><dt>Pueblo</dt><dd>${x.rare?`${esc(x.asc)} <span class="muted">(especie poco común)</span>`:`${esc(x.pueblo.name)}`}</dd>
 <dt>Ascendencia</dt><dd>${esc(x.asc)}</dd>
 <dt>Clase</dt><dd>${esc(x.clase)}${x.sub?` · ${pjSub(x.sub)}`:''}</dd>
+<dt>Comunidad</dt><dd>${esc(PJ.comunidades[x.com.id][0])} <span class="muted">(${esc(x.com.id)}; probabilidad ${pc(x.com.prob)} según la nación)</span></dd>
 <dt>Nación</dt><dd><a href="#/naciones/${x.nat.id}">${esc(x.nat.name)}</a> <span class="muted">(probabilidad ${pc(x.prob)}${x.rare?', cualquier nación':`; ${esc(x.pueblo.name_short||x.pueblo.name)} son el ${x.share} % de su población`})</span></dd>
 <dt>Religión</dt><dd>${x.relId?`<a href="#/religion/${x.relId}">${esc(pjRel(x.rel))}</a>`:esc(pjRel(x.rel))} <span class="muted">(${x.relMayor?'una de las mayoritarias de la nación':'otra religión de Eryndor'})</span></dd></dl></div>`;
     window._pjLast=x; if(window.PJ&&x.sub) $('#pjsheet').innerHTML=pjSheet(x);
