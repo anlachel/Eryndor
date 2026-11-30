@@ -96,7 +96,7 @@ window.ECON={
 "triunvirato-de-yaltukur": "Comercio de la gran península de Numaria",
 "reino-de-yebel": "Control del comercio fluvial del centro de Numaria",
 "horda-de-zalb": "Guerra costera desde el centro del Golfo de los Colmillos",
-"reino-de-zaram": "Minas Khazadur y ganado de las llanuras",
+"reino-de-zaram": "Minas Khazadur y ganado de las llanuras, exportados por mar desde la Isla de Tharilaurt, su único puerto de aguas profundas",
 "clanes-de-zrald": "Madera y artesanía Kolvorn, con un consejo al aire libre",
 "reino-de-zuragi": "Peajes de la entrada a la península, entre los estados más prósperos per cápita"
 };
