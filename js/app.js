@@ -707,3 +707,19 @@ route();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 let dip; window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;const b=$('#install');b.hidden=false;b.onclick=()=>{dip.prompt();b.hidden=true}});
 })();
+
+/* --- navegación atrás/adelante cuando se usa como app instalada (sin barra del navegador) y visor de imágenes --- */
+(()=>{
+  const mq=q=>window.matchMedia&&matchMedia(q).matches;
+  if(mq('(display-mode: standalone)')||mq('(display-mode: fullscreen)')||mq('(display-mode: minimal-ui)')||navigator.standalone){
+    const h=document.querySelector('.histnav'); if(h){h.hidden=false; document.getElementById('hback').onclick=()=>history.back(); document.getElementById('hfwd').onclick=()=>history.forward()}
+  }
+  document.addEventListener('click',e=>{
+    const l=e.target.closest&&e.target.closest('a.gfull'); if(!l) return;
+    e.preventDefault();
+    const o=document.createElement('div'); o.className='lightbox'; o.tabIndex=-1; o.setAttribute('role','dialog'); o.setAttribute('aria-label','Imagen a tamaño completo');
+    o.innerHTML='<button type="button" aria-label="Cerrar">✕</button><img alt="">'; o.querySelector('img').src=l.href; o.querySelector('img').alt=(l.querySelector('img')||{}).alt||'';
+    const close=()=>{o.remove();document.removeEventListener('keydown',k)}, k=ev=>{if(ev.key==='Escape')close()};
+    o.onclick=close; document.addEventListener('keydown',k); document.body.appendChild(o); o.focus();
+  });
+})();
