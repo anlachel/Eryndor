@@ -19,7 +19,7 @@ window.ECON={
 "gran-ducado-de-dravonum": "Madera de selva y tráfico de sus ríos",
 "reino-de-duzord": "Madera de bosque y armas de guerreros de clan",
 "khanato-de-edorium": "Metales y manufacturas del Imperio Edoriano, y tributo de los Phax sometidos",
-"reino-de-ekavar": "Escolta naval y patrulla del Mar de Kohna",
+"reino-de-ekavar": "Escolta naval, patrulla del Mar de Kohna y tasas de paso por la boca del Golfo de las Espadas, que controla desde ambas orillas",
 "reino-de-elavia": "Tributos de protección cobrados a los puertos del Mar de la Muerte",
 "reino-de-elonas": "Cereal de sus praderas y madera de bosque y selva",
 "reino-de-emodia": "Piedra dura de cantera, usada en sus murallas",
