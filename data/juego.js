@@ -28,7 +28,7 @@ oro:{
   ["Casas de cambio","Cambiar entre monedas de pueblos distintos en las casas de cambio y los bancos de Glomia, Simberia y Orkugi cuesta una comisión sugerida de 1 moneda por cada puñado cambiado."],
   ["Pueblos sin moneda","Los Mozgur y los Kolvorn no acuñan moneda: se les paga con objetos, armas o piezas selladas valoradas en puñados."],
   ["Escala orientativa","Puñado: el gasto cotidiano de un aventurero (comida, alojamiento, equipo básico). Bolsa: equipo de calidad o el pago de una compañía mercenaria por una misión corta. Cofre: una fortuna, como un barco, una casa fuerte o el rescate de un noble."],
-  ["Más de un cofre","El manual obliga a guardar el oro que excede de un cofre. En Eryndor se deposita en un banco (Banco de Gilidar, Banco de la Ley de Vildevium o Casa de Comercio del Golfo) o se invierte en una ruta comercial."]
+  ["Más de un cofre","El manual obliga a guardar el oro que excede de un cofre. En Eryndor se deposita en un banco (Banco de Gilidar, Banco de la Ley de Vildevium o Casa de Comercio del Golfo) o se invierte en una empresa comercial."]
  ]},
 equipo:{
  texto:"Armaduras de Tier 1 del manual: gambesón (Flexible: +1 a Evasión), cuero, armadura de malla (Pesada: −1 a Evasión) y armadura completa (Muy pesada: −2 a Evasión y −1 a Agilidad). Los veteranos y las tropas de élite usan las versiones mejoradas del Tier 2 (armadura mejorada). Las armaduras con rasgos especiales se reservan como botín o como piezas únicas de gremio, por ejemplo de la Hermandad de Mineros y Fundidores o de la Compañía de Herreros de Armas de Guerra. Equipo típico sugerido por pueblo:",

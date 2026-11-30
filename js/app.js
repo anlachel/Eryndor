@@ -103,7 +103,6 @@ function cultureBlock(){
   const link=id=>{const x=N.find(n=>n.id===id);return x?`<a href="#/naciones/${x.id}">${esc(x.name)}</a>`:''};
   return `<h2>Monedas y lenguas</h2><div class="prose"><p>${esc(C.monedas)}</p><p>${esc(C.lenguas)}</p></div>
 <h2>Gremios y cofradías</h2><dl class="facts">${C.gremios.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd>`).join('')}</dl>
-<h2>Rutas comerciales</h2><dl class="facts">${C.rutas.map(r=>`<dt>${esc(r[0])} <span class="muted">· ${esc(r[1])}</span></dt><dd>${link(r[2])} ↔ ${link(r[3])}. ${esc(r[4])}</dd>`).join('')}</dl>
 <h2>Ejércitos y mercenarios</h2><div class="prose"><p>${esc(C.ejercitos)}</p></div>`;
 }
 views.mundo.after=()=>{
@@ -206,7 +205,7 @@ views.dios=id=>{
 /* --- pueblos --- */
 views.pueblos=()=>`
 <p class="eyebrow">Gentes de Eryndor</p><h1>Pueblos</h1>
-<p class="lead prose">Diecisiete pueblos comparten Eryndor, algunos nacidos en él y otros llegados hace más de mil años. Todos llevan siglos viviendo bajo la misma Barrera.</p>
+<p class="lead prose">Diecisiete pueblos comparten Eryndor, algunos nacidos en él y otros llegados hace más de tres mil años. Todos llevan más de dos mil años viviendo bajo la misma Barrera.</p>
 ${video('pueblos','Los pueblos de Eryndor')}
 <div class="grid" style="margin-top:1rem">${P.map(p=>`<a class="card" href="#/pueblos/${p.id}">${pimg(p.id)}<span class="k">${esc(p.kind)}</span><h3>${esc(p.name_short)}</h3><p><em>${esc(p.epithet)}</em></p></a>`).join('')}</div>
 <h2 style="margin-top:2rem">Otras especies</h2>

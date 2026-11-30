@@ -124,7 +124,7 @@ window.CULTURA={
 ],
 [
 "Escuela de Cartógrafos de Myn’ar",
-"Produce los mejores mapas marítimos de Numaria oriental. Sus cartas se copian en Unora, que abrió las rutas del Mar de las Lanzas, y son un bien codiciado por piratas y mercaderes."
+"Produce los mejores mapas marítimos de Numaria oriental. Sus cartas se copian en Unora, que exploró el Mar de las Lanzas, y son un bien codiciado por piratas y mercaderes."
 ],
 [
 "Archivistas de Dus",
@@ -137,92 +137,6 @@ window.CULTURA={
 [
 "Compañías de Guerra Mozgur",
 "Bandas de Mozgur adoradores de Beyator, hijas de las hordas, que se alquilan por temporadas. Cada compañía lleva el nombre de su horda y se distingue por su especialidad: naval en Borok, anfibia en Dod, de asalto en Craglen."
-]
-],
-"rutas": [
-[
-"Ruta del Halcón",
-"Marítima",
-"reino-de-kharam",
-"ducado-de-smotia",
-"La ruta más larga de Eryndor: rodea las costas del norte y del este de Dirianur."
-],
-[
-"Camino de Cristal",
-"Terrestre",
-"reino-de-narara",
-"reino-de-vharan",
-"Cruza el sur de Numaria entre el Mar de Sangre y el Dryndra."
-],
-[
-"Camino de la Escarcha",
-"Terrestre",
-"reino-de-kharam",
-"reino-de-saland",
-"Lleva los minerales del norte glacial hacia las llanuras de Saland."
-],
-[
-"Camino de Denelendor",
-"Terrestre",
-"ducado-de-narnak",
-"reino-de-thetenor",
-"Atraviesa el interior fluvial de Numaria hasta la costa oriental."
-],
-[
-"Ruta Sombría",
-"Marítima",
-"reino-de-felse",
-"reino-de-linesi",
-"Une Felse con Linesi a través del Mar de Minara y el Golfo de Iliath."
-],
-[
-"Camino del Águila",
-"Terrestre",
-"reino-de-zaram",
-"reino-de-kharb",
-"Baja desde las minas de Zaram hasta la península de Karab."
-],
-[
-"Camino Radiante",
-"Terrestre",
-"reino-de-stil",
-"ducado-de-oalium",
-"Cruza Dirianur desde la costa norte hasta la costa oriental sur."
-],
-[
-"Ruta del Polvo de Estrellas",
-"Marítima",
-"reino-de-ekavar",
-"reino-de-kharb",
-"Cruza el Mar de Kohna de Numaria a Dirianur."
-],
-[
-"Camino del Ocaso Silencioso",
-"Terrestre",
-"horda-de-vrea",
-"reino-de-tenala",
-"Lleva ganado y pieles de las llanuras Phax hacia el norte de Numaria."
-],
-[
-"Ruta Eterna",
-"Marítima",
-"gran-ducado-de-sarprak",
-"reino-de-chy-at",
-"Une las costas de la Isla de Gorma, bajo la amenaza de Kilima."
-],
-[
-"Camino Carmesí",
-"Terrestre",
-"reino-de-miroku",
-"ducado-de-gorumi",
-"Une la capital de Miroku con el puerto de Gorumi, en la costa occidental."
-],
-[
-"Camino del Titán",
-"Terrestre",
-"reino-de-narukthun",
-"gran-ducado-de-mukon",
-"Lleva madera y hierro entre los reinos enanos y la Liga del Hielo Marino."
 ]
 ],
 "ejercitos": "Los estados ricos y pequeños, que no pueden mantener grandes ejércitos, pagan a soldados profesionales. Simberia contrata compañías de Borok, la horda Mozgur que adora a Lupan como ella. Glomia alquila soldados Anor de Thardalion. Faven mantiene a los Mozgur de Gheg, que comparten su devoción a Kaelith, como guarnición de sus territorios exteriores, junto a los enanos de Faven que dirigen las excavaciones. Orkugi y la Liga del Hielo Marino financian a la flota común con el dinero de la Casa de Comercio del Golfo. En el otro extremo, Houndia y Kilima ofrecen flotas piratas para el saqueo o el alquiler, y los clanes de Craglen venden guerreros de asalto."
