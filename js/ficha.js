@@ -37,13 +37,16 @@ function ancestria(){
 }
 const tieneRasgo=n=>{const a=ancestria();return !!a&&a.feats.some(f=>f[0]===n)};
 const armorSel=()=>S.armadura?PJ.armaduras[S.armadura]:null;
+const ARMAS_K=()=>Object.keys(PJ.armas), SEC0=()=>ARMAS_K().indexOf('Shortsword');
+const esSec=a=>ARMAS_K().indexOf(a)>=SEC0();
+const w2sel=()=>{const p=PJ.armas[S.arma];return (S.arma2&&PJ.armas[S.arma2]&&!(p&&p[4]==='2'))?PJ.armas[S.arma2]:null};
 function stats(){
   const k=K(),a=armorSel(); if(!k) return null;
-  let eva=k.eva+(a?a[5]:0), pg=k.pg, est=6;
+  const sh=w2sel(); let eva=k.eva+(a?a[5]:0)+(sh&&sh[8]||0), pg=k.pg, est=6;
   if(tieneRasgo('Aguante')) est++; if(tieneRasgo('Resistencia')) pg++; if(tieneRasgo('Ágil')) eva++;
   eva+=S.evaB; pg+=S.pgB; est+=S.estB;
   const bono=tieneRasgo('Caparazón')?1:0; // bonificación a los umbrales igual a la Competencia
-  return {eva,pg,est,esp:2,score:a?a[3]:0,menor:a?a[1]+S.nivel+bono:null,mayor:a?a[2]+S.nivel+bono:null,comp:1+[2,5,8].filter(x=>x<=S.nivel).length+S.compB};
+  return {eva,pg,est,esp:2,score:(a?a[3]:0)+(sh&&sh[7]||0),menor:a?a[1]+S.nivel+bono:null,mayor:a?a[2]+S.nivel+bono:null,comp:1+[2,5,8].filter(x=>x<=S.nivel).length+S.compB};
 }
 const sokExtra=()=>S.sub==='School of Knowledge'?S.subCards.length:0; // «Consumado» y «Brillante» dan una carta de dominio adicional
 const totalCartas=()=>S.nivel+1+S.extraDom+sokExtra(); // 2 al empezar y 1 más por nivel, más las ventajas de subida
@@ -130,7 +133,7 @@ ${K()?`<h2>Subclase</h2><div class="grid2">${K().sub.map(s=>`<button class="cl s
 }
 function vRasgos(){
   const k=K(), sug=k.sug;
-  const armas=Object.keys(PJ.armas), arms=Object.keys(PJ.armaduras);
+  const armas=Object.keys(PJ.armas), arms=Object.keys(PJ.armaduras); const dosM=PJ.armas[S.arma]&&PJ.armas[S.arma][4]==='2';
   if(!S.arma&&!S.armadura&&sug){S.arma=sug.p;S.arma2=sug.s||'';S.armadura=sug.a}
   const usados=S.rasgos.filter(v=>v!==null);
   const resto=[...VALORES];usados.forEach(v=>{const i=resto.indexOf(v);if(i>=0)resto.splice(i,1)});
@@ -141,8 +144,8 @@ function vRasgos(){
 <div class="traits">${PJ.rasgos.map((r,i)=>`<div class="tr"><label>${r}<select data-r="${i}"><option value="">—</option>${[2,1,0,-1].map(v=>opt(v,fmt(v),S.rasgos[i]===v)).join('')}</select></label><small>${PJ.verbos[i].join(' · ')}</small></div>`).join('')}</div>
 <p class="${dup?'err':'muted'}">Te quedan por asignar: ${resto.length?resto.map(fmt).join(', '):'ninguno'}${dup?' — hay valores repetidos de más':''}</p>
 <h2>Equipo inicial</h2><div class="grid2">
-<label>Arma principal<select id="f-arma">${armas.map(a=>opt(a,wDesc(a),a===S.arma)).join('')}</select></label>
-<label>Arma secundaria<select id="f-arma2"><option value="">— ninguna —</option>${armas.map(a=>opt(a,wDesc(a),a===S.arma2)).join('')}</select></label>
+<label>Arma principal<select id="f-arma">${armas.filter(a=>!esSec(a)).map(a=>opt(a,wDesc(a),a===S.arma)).join('')}</select></label>
+<label>Arma secundaria o escudo${dosM?' <small class="muted">(no disponible: tu arma principal es a dos manos)</small>':''}<select id="f-arma2" ${dosM?'disabled':''}><option value="">— ninguna —</option><optgroup label="Escudos (suman a la Armadura)">${armas.filter(a=>esSec(a)&&/Shield/.test(a)).map(a=>opt(a,wDesc(a),a===S.arma2)).join('')}</optgroup><optgroup label="Armas secundarias">${armas.filter(a=>esSec(a)&&!/Shield/.test(a)).map(a=>opt(a,wDesc(a),a===S.arma2)).join('')}</optgroup></select></label>
 <label>Armadura<select id="f-armadura">${arms.map(a=>opt(a,PJ.armaduras[a][0]+' — umbrales '+PJ.armaduras[a][1]+'/'+PJ.armaduras[a][2]+', armadura '+PJ.armaduras[a][3],a===S.armadura)).join('')}</select></label>
 </div>
 <h3>Experiencias</h3><div class="grid2"><label>Experiencia 1 (+2)<input data-e="0" value="${esc(S.exp[0])}" placeholder="p. ej. Marinero del Mar de Kohna"></label><label>Experiencia 2 (+2)<input data-e="1" value="${esc(S.exp[1])}" placeholder="p. ej. Siempre listo para la pelea"></label></div>
@@ -239,7 +242,7 @@ function vFicha(){
   const k=K(),s=stats(),sub=k.sub.find(x=>x[0]===S.sub),A=armorSel();
   const nac=NID[S.nacion],dios=G.find(g=>g.id===S.dios);
   const libre=s.est-S.estres, tr=S.rasgos.map((v,i)=>v+S.bono[i]);
-  const w1=PJ.armas[S.arma],w2=S.arma2?PJ.armas[S.arma2]:null;
+  const w1=PJ.armas[S.arma],w2=w2sel();
   const marks=(n,t,cls)=>Array.from({length:t},(_,i)=>`<i class="pip ${i<n?'on':''} ${cls}"></i>`).join('');
   if(S.up) return `<div class="hoja">${vSubir()}</div>`;
   return `<div class="hoja">
@@ -251,7 +254,7 @@ function vFicha(){
 <div class="grid3"><div class="box"><b>Puntos de Golpe</b><div>${marks(0,s.pg,'')}</div></div>
 <div class="box"><b>Estrés (${S.estres}/${s.est})</b><div>${marks(S.estres,s.est,'st')}</div><p><button class="btn s" id="e-mas" ${libre<=0?'disabled':''}>+1</button> <button class="btn s" id="e-menos" ${S.estres<=0?'disabled':''}>−1</button></p></div>
 <div class="box"><b>Esperanza</b><div>${marks(2,6,'hp')}</div></div></div>
-<div class="grid2"><div class="box"><h3>Armas</h3><p>${esc(w1[0])} — ${esc(w1[1])}, ${esc(w1[2])}, ${esc(w1[3])}</p>${w2?`<p>${esc(w2[0])} — ${esc(w2[1])}, ${esc(w2[2])}, ${esc(w2[3])}</p>`:''}<p>${esc(A[0])}${A[4]?' — '+esc(A[4]):''}</p></div>
+<div class="grid2"><div class="box"><h3>Armas</h3><p>${esc(w1[0])} — ${esc(w1[1])}, ${esc(w1[2])}, ${esc(w1[3])}</p>${w2?`<p>${esc(w2[0])} — ${esc(w2[1])}, ${esc(w2[2])}, ${esc(w2[3])}${w2[6]?'<br><small class="muted">'+esc(w2[6])+'</small>':''}</p>`:''}<p>${esc(A[0])}${A[4]?' — '+esc(A[4]):''}</p></div>
 <div class="box"><h3>Experiencias</h3><p>${S.exp.map((e,i)=>e?esc(e)+' +'+(2+(S.expB[i]||0)):'').filter(Boolean).join('<br>')||'<span class="muted">—</span>'}</p></div></div>
 <h2>Cartas asignadas</h2><p class="muted">No se eligen: las fijan tu ascendencia, comunidad, clase y subclase (las cartas de especialización y maestría de la subclase se toman al subir de nivel). Siempre están activas y no cuentan para el máximo de 5 del equipo.</p>
 <div class="cards">${cartaAsig(ancestria().mixta?'Ascendencia mixta · carta especial':'Ascendencia',ancestria().nombre,ancestria().feats.map(f=>[f[0]+(ancestria().mixta?' ('+f[2]+')':''),f[1]]),ancestria().mixta?ancestria().linaje:'')}
@@ -300,7 +303,7 @@ function enlazar(){
   root.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{S.sub=b.dataset.sub;render()});
   root.querySelectorAll('[data-r]').forEach(e=>e.onchange=()=>{S.rasgos[+e.dataset.r]=e.value===''?null:+e.value;render()});
   const rs=$('#r-sug'); if(rs)rs.onclick=()=>{S.rasgos=[...K().sug.r];render()};
-  [['#f-arma','arma'],['#f-arma2','arma2'],['#f-armadura','armadura']].forEach(([id,k])=>{const e=$(id);if(e)e.onchange=()=>{S[k]=e.value;render()}});
+  [['#f-arma','arma'],['#f-arma2','arma2'],['#f-armadura','armadura']].forEach(([id,k])=>{const e=$(id);if(e)e.onchange=()=>{S[k]=e.value;if(k==='arma'&&PJ.armas[S.arma]&&PJ.armas[S.arma][4]==='2')S.arma2='';render()}});
   root.querySelectorAll('[data-e]').forEach(e=>e.oninput=()=>{S.exp[+e.dataset.e]=e.value;save()});
   root.querySelectorAll('[data-elegir]').forEach(b=>b.onclick=()=>{elegir(b.dataset.elegir);render()});
   root.querySelectorAll('[data-arte]').forEach(b=>b.onclick=()=>pideArte(b.dataset.arte));
