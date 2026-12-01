@@ -267,3 +267,4 @@ mark{background:#ffd27a;color:#111;border-radius:3px;padding:0 .1em}
 .fch .hh{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}.fch .chk{flex-direction:row;align-items:center;display:inline-flex;gap:.4rem;margin-left:.6rem}.fch .chk input{width:auto}
 .fch details{margin:.8rem 0}.fch summary{cursor:pointer;color:var(--gold)}.fch-lic{font-size:.8rem;margin-top:2rem}
 .fch article.card.asig{border-color:var(--barrier)}.fch article.card.asig p{flex:0}
+.fch .cl:disabled{opacity:.4;cursor:not-allowed}

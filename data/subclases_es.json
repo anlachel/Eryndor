@@ -1,0 +1,302 @@
+{
+ "Troubadour": {
+  "S": [
+   [
+    "Maestro",
+    "Tus canciones de arenga templan el valor de quienes las escuchan. Cuando das un Dado de Arenga a un aliado, este puede ganar una Esperanza o borrar un Estrés."
+   ]
+  ],
+  "M": [
+   [
+    "Virtuoso",
+    "Estás entre los mejores de tu arte y tu destreza no tiene límites. Puedes interpretar cada una de las canciones de tu característica «Intérprete dotado» dos veces, en lugar de una, por descanso largo."
+   ]
+  ]
+ },
+ "Wordsmith": {
+  "S": [
+   [
+    "Elocuente",
+    "Tus palabras conmovedoras elevan la moral. Una vez por sesión, cuando animes a un aliado, puedes hacer una de las siguientes cosas: • Permitirle encontrar un objeto o herramienta mundana que necesite. • Ayudar a un Aliado sin gastar Esperanza. • Darle un movimiento de tiempo de descanso adicional en su próximo descanso."
+   ]
+  ],
+  "M": [
+   [
+    "Poesía épica",
+    "Tu Dado de Arenga aumenta a d10. Además, cuando Ayudes a un Aliado, puedes narrar el momento como si escribieras en unas memorias el relato de su heroísmo. Cuando lo hagas, tira un d10 como dado de ventaja."
+   ]
+  ]
+ },
+ "Warden of the Elements": {
+  "S": [
+   [
+    "Aura elemental",
+    "Una vez por descanso, mientras Canalizas, puedes adoptar un aura acorde con tu elemento. El aura afecta a los objetivos a rango Cerca hasta que termine tu Canalización. • Fuego: Cuando un adversario marque 1 o más Puntos de Golpe, también debe marcar un Estrés. • Tierra: Tus aliados obtienen un bonificador de +1 a la Fuerza. • Agua: Cuando un adversario te inflija daño, puedes marcar un Estrés para moverlo a cualquier punto a rango Muy Cerca de donde está. • Aire: Cuando tú o un aliado sufráis daño de un ataque desde más allá del rango Cuerpo a Cuerpo, reduce el daño en 1d8."
+   ]
+  ],
+  "M": [
+   [
+    "Dominio elemental",
+    "Encarnas aún más tu elemento. Mientras Canalizas, obtienes el siguiente beneficio: • Fuego: Obtienes un bonificador de +1 a tu Competencia en los ataques y hechizos que infligen daño. • Tierra: Cuando fueras a marcar Puntos de Golpe, tira un d6 por cada Punto de Golpe marcado. Por cada resultado de 6, reduce en 1 el número de Puntos de Golpe que marcas. • Agua: Cuando un ataque contra ti tenga éxito, puedes marcar un Estrés para dejar al atacante temporalmente Vulnerable. • Aire: Obtienes un bonificador de +1 a tu Evasión y puedes volar."
+   ]
+  ]
+ },
+ "Warden of Renewal": {
+  "S": [
+   [
+    "Alcance regenerador",
+    "Puedes elegir como objetivo de tu característica «Regeneración» a criaturas a rango Muy Cerca."
+   ],
+   [
+    "Protección del guardián",
+    "Una vez por descanso largo, gasta 2 Esperanzas para borrar 2 Puntos de Golpe a 1d4 aliados a rango Cerca."
+   ]
+  ],
+  "M": [
+   [
+    "Defensor",
+    "Tu transformación animal encarna a un espíritu guardián sanador. Cuando estás en Forma de Bestia y un aliado a rango Cerca marca 2 o más Puntos de Golpe, puedes marcar un Estrés para reducir en 1 el número de Puntos de Golpe que marca."
+   ]
+  ]
+ },
+ "Stalwart": {
+  "S": [
+   [
+    "Implacable",
+    "Obtienes un bonificador permanente de +2 a tus umbrales de daño."
+   ],
+   [
+    "Compañeros de armas",
+    "Cuando un aliado a rango Muy Cerca sufra daño, puedes marcar un Espacio de Armadura para reducir la gravedad en un umbral."
+   ]
+  ],
+  "M": [
+   [
+    "Impertérrito",
+    "Obtienes un bonificador permanente de +3 a tus umbrales de daño."
+   ],
+   [
+    "Protector leal",
+    "Cuando un aliado a rango Cerca tenga 2 o menos Puntos de Golpe y fuera a sufrir daño, puedes marcar un Estrés para correr a su lado y recibir el daño en su lugar."
+   ]
+  ]
+ },
+ "Vengeance": {
+  "S": [
+   [
+    "Acto de represalia",
+    "Cuando un adversario dañe a un aliado a rango Cuerpo a Cuerpo, obtienes un bonificador de +1 a tu Competencia en el siguiente ataque con éxito que hagas contra ese adversario."
+   ]
+  ],
+  "M": [
+   [
+    "Némesis",
+    "Gasta 2 Esperanzas para Priorizar a un adversario hasta tu próximo descanso. Cuando hagas un ataque contra tu adversario Priorizado, puedes intercambiar los resultados de tus Dados de Esperanza y de Miedo. Solo puedes Priorizar a un adversario a la vez."
+   ]
+  ]
+ },
+ "Beastbound": {
+  "S": [
+   [
+    "Entrenamiento experto",
+    "Elige una opción de subida de nivel adicional para tu compañero."
+   ],
+   [
+    "Vinculados en combate",
+    "Cuando un adversario te ataque estando a rango Cuerpo a Cuerpo de tu compañero, obtienes un bonificador de +2 a tu Evasión contra ese ataque."
+   ]
+  ],
+  "M": [
+   [
+    "Entrenamiento avanzado",
+    "Elige dos opciones de subida de nivel adicionales para tu compañero."
+   ],
+   [
+    "Amigo leal",
+    "Una vez por descanso largo, cuando el daño de un ataque fuera a marcar el último Estrés de tu compañero o tu último Punto de Golpe y estáis a rango Cerca el uno del otro, tú o tu compañero podéis correr al lado del otro y recibir ese daño en su lugar."
+   ]
+  ]
+ },
+ "Wayfinder": {
+  "S": [
+   [
+    "Depredador esquivo",
+    "Cuando tu Foco te haga un ataque, obtienes un bonificador de +2 a tu Evasión contra ese ataque."
+   ]
+  ],
+  "M": [
+   [
+    "Depredador supremo",
+    "Antes de hacer una tirada de ataque contra tu Foco, puedes gastar una Esperanza. Con un ataque con éxito, quitas un Miedo de la reserva de Miedo del DJ."
+   ]
+  ]
+ },
+ "Nightwalker": {
+  "S": [
+   [
+    "Nube oscura",
+    "Haz una Tirada de Lanzamiento de Hechizos (15). Con un éxito, creas una nube oscura temporal que cubre cualquier área a rango Cerca. Quien esté dentro de la nube no puede ver fuera de ella, y quien esté fuera no puede ver dentro. Se te considera Embozado ante cualquier adversario al que la nube bloquee la línea de visión."
+   ],
+   [
+    "Adrenalina",
+    "Mientras estés Vulnerable, suma tu nivel a tus tiradas de daño."
+   ]
+  ],
+  "M": [
+   [
+    "Sombra fugaz",
+    "Obtienes un bonificador permanente de +1 a tu Evasión. Puedes usar tu característica «Paso de sombra» para moverte a rango Muy Lejos."
+   ],
+   [
+    "Acto de desaparición",
+    "Marca un Estrés para quedar Embozado en cualquier momento. Cuando estés Embozado por esta característica, borras automáticamente la condición Restringido si la tienes. Permaneces Embozado de este modo hasta que saques un resultado con Miedo o hasta tu próximo descanso."
+   ]
+  ]
+ },
+ "Syndicate": {
+  "S": [
+   [
+    "Contactos en todas partes",
+    "Una vez por sesión, puedes recurrir brevemente a un contacto turbio. Elige uno de los siguientes beneficios y describe qué lo ha traído hasta aquí para ayudarte en este momento: • Te proporciona 1 puñado de oro, una herramienta singular o un objeto mundano que la situación requiera. • En tu próxima tirada de acción, su ayuda aporta un bonificador de +3 al resultado de tu Dado de Esperanza o de Miedo. • La próxima vez que infligas daño, dispara desde las sombras y añade 2d8 a tu tirada de daño."
+   ]
+  ],
+  "M": [
+   [
+    "Refuerzos fiables",
+    "Puedes usar tu característica «Contactos en todas partes» tres veces por sesión. Se añaden a la lista de beneficios que puedes elegir al usarla las siguientes opciones: • Cuando marques 1 o más Puntos de Golpe, pueden salir corriendo a protegerte y reducir en 1 los Puntos de Golpe marcados. • Cuando hagas una Tirada de Presencia en una conversación, te respaldan. Puedes tirar un d20 como tu Dado de Esperanza."
+   ]
+  ]
+ },
+ "Divine Wielder": {
+  "S": [
+   [
+    "Devoto",
+    "Cuando tires tus Dados de Plegaria, puedes tirar un dado adicional y descartar el resultado más bajo. Además, puedes usar tu característica «Toque compasivo» dos veces, en lugar de una, por descanso largo."
+   ]
+  ],
+  "M": [
+   [
+    "Resonancia sagrada",
+    "Cuando tires el daño de tu característica «Arma espiritual», si algunos resultados de los dados coinciden, duplica el valor de cada dado coincidente. Por ejemplo, si sacas dos 5, cuentan como dos 10."
+   ]
+  ]
+ },
+ "Winged Sentinel": {
+  "S": [
+   [
+    "Semblante etéreo",
+    "Tu semblante sobrenatural inspira asombro y temor. Mientras vuelas, tienes ventaja en las Tiradas de Presencia. Cuando tengas éxito con Esperanza en una Tirada de Presencia, puedes quitar un Miedo de la reserva de Miedo del DJ en lugar de ganar una Esperanza."
+   ]
+  ],
+  "M": [
+   [
+    "Ascendente",
+    "Obtienes un bonificador permanente de +4 a tu umbral de daño Severo."
+   ],
+   [
+    "Poder de los dioses",
+    "Mientras vuelas, infliges 1d12 de daño adicional en lugar de 1d8 con tu característica «Alas de luz»."
+   ]
+  ]
+ },
+ "Elemental Origin": {
+  "S": [
+   [
+    "Evasión natural",
+    "Puedes invocar tu elemento para protegerte del daño. Cuando una tirada de ataque contra ti tenga éxito, puedes marcar un Estrés y describir cómo usas tu elemento para defenderte. Cuando lo hagas, tira un d6 y suma su resultado a tu Evasión contra ese ataque."
+   ]
+  ],
+  "M": [
+   [
+    "Trascendencia",
+    "Una vez por descanso largo, puedes transformarte en una manifestación física de tu elemento. Cuando lo hagas, describe tu transformación y elige dos de los siguientes beneficios hasta tu próximo descanso: • Bonificador de +4 a tu umbral Severo. • Bonificador de +1 a un rasgo de personaje a tu elección. • Bonificador de +1 a tu Competencia. • Bonificador de +2 a tu Evasión."
+   ]
+  ]
+ },
+ "Primal Origin": {
+  "S": [
+   [
+    "Ayuda encantada",
+    "Puedes potenciar la magia de otros con tu esencia. Cuando Ayudes a un Aliado con una Tirada de Lanzamiento de Hechizos, puedes tirar un d8 como dado de ventaja. Una vez por descanso largo, después de que un aliado haya hecho una Tirada de Lanzamiento de Hechizos con tu ayuda, puedes intercambiar los resultados de sus Dados de Dualidad."
+   ]
+  ],
+  "M": [
+   [
+    "Carga arcana",
+    "Puedes acumular energía mágica para potenciar tus capacidades. Cuando sufras daño mágico, quedas Cargado. Alternativamente, puedes gastar 2 Esperanzas para quedar Cargado. Cuando hagas con éxito un ataque que inflija daño mágico estando Cargado, puedes descargarte para obtener un bonificador de +10 a la tirada de daño o un bonificador de +3 a la Dificultad de la tirada de reacción que el hechizo obliga a hacer al objetivo. Dejas de estar Cargado en tu próximo descanso largo."
+   ]
+  ]
+ },
+ "Call of the Brave": {
+  "S": [
+   [
+    "Estar a la altura",
+    "Estás alerta ante el peligro creciente. Mientras tengas 2 o menos Puntos de Golpe sin marcar, puedes tirar un d20 como tu Dado de Esperanza."
+   ]
+  ],
+  "M": [
+   [
+    "Camaradería",
+    "Tu valentía inquebrantable es un punto de encuentro para tus aliados. Puedes iniciar una Tirada en Equipo una vez más por sesión. Además, cuando un aliado inicie una Tirada en Equipo contigo, solo necesita gastar 2 Esperanzas para hacerlo."
+   ]
+  ]
+ },
+ "Call of the Slayer": {
+  "S": [
+   [
+    "Especialista en armas",
+    "Puedes manejar varias armas con peligrosa facilidad. Cuando tengas éxito en un ataque, puedes gastar una Esperanza para añadir a la tirada de daño uno de los dados de daño de tu arma secundaria. Además, una vez por descanso largo, cuando tires tus Dados de Asesino, vuelve a tirar cualquier 1."
+   ]
+  ],
+  "M": [
+   [
+    "Preparación marcial",
+    "Eres un guerrero inspirador para todos los que viajan contigo. Tu grupo obtiene acceso al movimiento de tiempo de descanso Preparación marcial. Para usarlo durante un descanso, describe cómo instruyes y entrenas con tu grupo. Tú y cada aliado que elija este movimiento de tiempo de descanso ganáis un Dado de Asesino d6. Un PJ con un Dado de Asesino puede gastarlo para tirarlo y sumar el resultado a una tirada de ataque o de daño de su elección."
+   ]
+  ]
+ },
+ "School of Knowledge": {
+  "S": [
+   [
+    "Consumado",
+    "Toma una carta de dominio adicional de tu nivel o inferior de un dominio al que tengas acceso."
+   ],
+   [
+    "Recuerdo perfecto",
+    "Una vez por descanso, cuando recuperes una carta de dominio de tu vault, puedes reducir su Coste de Recuperación en 1."
+   ]
+  ],
+  "M": [
+   [
+    "Brillante",
+    "Toma una carta de dominio adicional de tu nivel o inferior de un dominio al que tengas acceso."
+   ],
+   [
+    "Experiencia depurada",
+    "Cuando uses una Experiencia, tira un d6. Con un resultado de 5 o más, puedes usarla sin gastar Esperanza."
+   ]
+  ]
+ },
+ "School of War": {
+  "S": [
+   [
+    "Conjurar escudo",
+    "Puedes mantener una barrera mágica protectora. Mientras tengas al menos 2 Esperanzas, sumas tu Competencia a tu Evasión."
+   ],
+   [
+    "Alimentado por el miedo",
+    "El daño mágico adicional de tu característica «Enfrenta tu miedo» aumenta a 2d10."
+   ]
+  ],
+  "M": [
+   [
+    "Prosperar en el caos",
+    "Cuando tengas éxito en un ataque, puedes marcar un Estrés después de tirar el daño para obligar al objetivo a marcar un Punto de Golpe adicional."
+   ],
+   [
+    "Sin miedo",
+    "El daño mágico adicional de tu característica «Enfrenta tu miedo» aumenta a 3d10."
+   ]
+  ]
+ }
+}
