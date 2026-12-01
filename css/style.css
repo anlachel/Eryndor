@@ -268,3 +268,12 @@ mark{background:#ffd27a;color:#111;border-radius:3px;padding:0 .1em}
 .fch details{margin:.8rem 0}.fch summary{cursor:pointer;color:var(--gold)}.fch-lic{font-size:.8rem;margin-top:2rem}
 .fch article.card.asig{border-color:var(--barrier)}.fch article.card.asig p{flex:0}
 .fch .cl:disabled{opacity:.4;cursor:not-allowed}
+.fch article.card.dh{border-color:var(--dc);border-top-width:4px;background:linear-gradient(180deg,color-mix(in srgb,var(--dc) 14%,var(--card)),var(--card) 55%);position:relative}
+.fch .dh .top{display:flex;align-items:center;gap:.5rem;font:700 .75rem var(--sans);text-transform:uppercase;letter-spacing:.04em}
+.fch .dh .lvl{width:26px;height:26px;border-radius:50%;background:var(--dc);color:#111;display:grid;place-items:center;font-size:.9rem}
+.fch .dh .tp{flex:1;display:flex;align-items:center;gap:.3rem;color:var(--muted)}.fch .dh .rc{color:var(--dc)}
+.fch .emb{width:16px;height:16px}.fch .emb.big{width:56px;height:56px;opacity:.55}
+.fch .dh .art{position:relative;height:110px;margin:.5rem 0;border-radius:8px;border:1px solid color-mix(in srgb,var(--dc) 50%,transparent);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--dc) 28%,transparent),transparent 70%);display:grid;place-items:center;overflow:hidden}
+.fch .dh .art img{width:100%;height:100%;object-fit:cover}
+.fch .dh .artb{position:absolute;right:4px;bottom:4px;display:flex;gap:2px;opacity:.25;transition:opacity .15s}.fch .dh .art:hover .artb{opacity:1}
+.fch .dh header b{color:var(--dc)}

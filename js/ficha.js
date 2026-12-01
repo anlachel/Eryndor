@@ -148,9 +148,24 @@ function vRasgos(){
 <h3>Experiencias</h3><div class="grid2"><label>Experiencia 1 (+2)<input data-e="0" value="${esc(S.exp[0])}" placeholder="p. ej. Marinero del Mar de Kohna"></label><label>Experiencia 2 (+2)<input data-e="1" value="${esc(S.exp[1])}" placeholder="p. ej. Siempre listo para la pelea"></label></div>
 ${s?`<div class="box stats">Evasión <b>${s.eva}</b> · Puntos de Golpe <b>${s.pg}</b> · Estrés <b>${s.est}</b> · Esperanza <b>2</b> · Armadura <b>${s.score}</b> · Umbrales <b>${s.menor}/${s.mayor}</b></div>`:''}`;
 }
+const DOM={Arcana:['#8e5bd6','<path d="M24 4l4 14 14 6-14 6-4 14-4-14-14-6 14-6z" fill="currentColor"/>'],
+Códice:['#3f8ad9','<path d="M6 10c7-3 13-2 18 2 5-4 11-5 18-2v26c-7-3-13-2-18 2-5-4-11-5-18-2z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 12v26" stroke="currentColor" stroke-width="3"/>'],
+Esplendor:['#e5c04a','<circle cx="24" cy="24" r="8" fill="currentColor"/><g stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M24 4v7M24 37v7M4 24h7M37 24h7M10 10l5 5M33 33l5 5M38 10l-5 5M15 33l-5 5"/></g>'],
+Gracia:['#e07aa8','<path d="M24 42C8 30 6 18 14 12c5-3 9 0 10 4 1-4 5-7 10-4 8 6 6 18-10 30z" fill="currentColor"/>'],
+Hoja:['#d9534f','<path d="M24 3l5 28H19z" fill="currentColor"/><path d="M13 31h22M24 31v13" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>'],
+Hueso:['#b9b09a','<path d="M12 8a5 5 0 0 1 8 2l16 18a5 5 0 1 1 3 8 5 5 0 0 1-8 3L15 21a5 5 0 0 1-3-13z" fill="currentColor"/>'],
+Medianoche:['#6b70c4','<path d="M32 6a18 18 0 1 0 10 30A15 15 0 0 1 32 6z" fill="currentColor"/>'],
+Sabiduría:['#3fae7a','<path d="M3 24c6-10 14-14 21-14s15 4 21 14c-6 10-14 14-21 14S9 34 3 24z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="24" r="6" fill="currentColor"/>'],
+Valor:['#e08a3c','<path d="M24 4l16 6v14c0 10-7 16-16 20C15 40 8 34 8 24V10z" fill="currentColor"/>']};
+function emblema(d,big){const e=DOM[d]||['#999',''];return `<svg class="emb${big?' big':''}" viewBox="0 0 48 48" style="color:${e[0]}" aria-hidden="true">${e[1]}</svg>`}
+const ARTK='eryndor_arte_v1';let ARTE={};try{ARTE=JSON.parse(localStorage.getItem(ARTK)||'{}')}catch(e){}
+function guardaArte(){try{localStorage.setItem(ARTK,JSON.stringify(ARTE))}catch(e){alert('No cabe más arte en el navegador; quita alguna imagen.')}}
+function arteHtml(id,dom){const a=ARTE[id];return `<div class="art" style="--dc:${(DOM[dom]||['#999'])[0]}">${a?`<img src="${a}" alt="">`:emblema(dom,true)}<span class="artb"><button type="button" class="btn s" data-arte="${esc(id)}" title="Poner tu propia ilustración">🖼</button>${a?`<button type="button" class="btn s" data-arte-x="${esc(id)}" title="Quitar la ilustración">✕</button>`:''}</span></div>`}
+function pideArte(id){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,420/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ARTE[id]=c.toDataURL('image/jpeg',.8);guardaArte();render()};im.src=r.result};r.readAsDataURL(f)};i.click()}
 function tarjeta(c,acc,cls){
-  return `<article class="card ${cls||''}"><header><b>${esc(c.nombre)}</b><small>${esc(c.name_en)}</small></header>
-<div class="meta">Nivel ${c.nivel} · ${esc(c.dominio)} · ${esc(c.tipo)} · Coste de Recuperación ${c.coste_recuperacion}</div>
+  const col=(DOM[c.dominio]||['#999'])[0];
+  return `<article class="card dh ${cls||''}" style="--dc:${col}"><div class="top"><span class="lvl">${c.nivel}</span><span class="tp">${emblema(c.dominio)} ${esc(c.tipo)}</span><span class="rc" title="Coste de Recuperación">⟳ ${c.coste_recuperacion}</span></div>${arteHtml(c.id,c.dominio)}
+<header><b>${esc(c.nombre)}</b><small>${esc(c.name_en)} · ${esc(c.dominio)}</small></header>
 <p>${esc(c.texto)}</p>${acc||''}</article>`;
 }
 function vCartas(){
@@ -278,6 +293,8 @@ function enlazar(){
   [['#f-arma','arma'],['#f-arma2','arma2'],['#f-armadura','armadura']].forEach(([id,k])=>{const e=$(id);if(e)e.onchange=()=>{S[k]=e.value;render()}});
   root.querySelectorAll('[data-e]').forEach(e=>e.oninput=()=>{S.exp[+e.dataset.e]=e.value;save()});
   root.querySelectorAll('[data-elegir]').forEach(b=>b.onclick=()=>{elegir(b.dataset.elegir);render()});
+  root.querySelectorAll('[data-arte]').forEach(b=>b.onclick=()=>pideArte(b.dataset.arte));
+  root.querySelectorAll('[data-arte-x]').forEach(b=>b.onclick=()=>{delete ARTE[b.dataset.arteX];guardaArte();render()});
   root.querySelectorAll('[data-quitar]').forEach(b=>b.onclick=()=>{quitar(b.dataset.quitar);render()});
   root.querySelectorAll('[data-vault]').forEach(b=>b.onclick=()=>{aVault(b.dataset.vault);render()});
   root.querySelectorAll('[data-equipo]').forEach(b=>b.onclick=()=>{aEquipo(b.dataset.equipo);render()});
