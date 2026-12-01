@@ -38,13 +38,13 @@ window.CULTURA={
 },
 "halflings": {
 "lengua": "Halfling, lengua melodiosa de las ciudades costeras, con muchos refranes",
-"moneda": "Bellota de bronce, de uso común en las federaciones",
+"moneda": "Bellota de bronce acuñada con una bellota en relieve, de uso común en las federaciones",
 "fiesta": "Día de las Dos Suertes: por Fitium y Artios, se reparten regalos al azar entre vecinos",
 "gremio": "Gremio de Cosechadores y Pescadores de Cildan"
 },
 "kelaq": {
 "lengua": "Kelaq, lengua antigua de los bosques; en Inemele conviven cinco lenguas rituales",
-"moneda": "Estrella de plata, moneda ligera",
+"moneda": "Estrella de plata acuñada con una estrella, moneda ligera",
 "fiesta": "Concilio del Silencio: en honor a Dus, una jornada entera sin palabras para recordar a los ancestros",
 "gremio": "Colegio de Archivistas de Dus"
 },
@@ -62,19 +62,19 @@ window.CULTURA={
 },
 "kolvorn": {
 "lengua": "Kolvorn, lengua grave y pausada, con términos propios para cada árbol",
-"moneda": "Pieza de madera tallada y sellada, en lugar de metal",
+"moneda": "Pieza de latón con un tronco grabado y el sello del gremio",
 "fiesta": "Jornada de la Renovación: en honor a Aronix o Nuinara, según la región, se derriban y reconstruyen casas viejas",
 "gremio": "Gremio de Talladores y Constructores de Troncos"
 },
 "larthalas": {
 "lengua": "Larthalas, lengua cantada con muchos nombres de plantas",
-"moneda": "Hoja de plata, fina y fácil de portar",
+"moneda": "Hoja de plata acuñada con una hoja en relieve, fina y fácil de portar",
 "fiesta": "Fiesta de la Luz Verde: poemas y música en los bosques, en honor a Sevala, Verdilas y Limarius",
 "gremio": "Círculo de Bardos y Poetas de Caleope"
 },
 "mozgur": {
 "lengua": "Mozgur, lengua gutural; entre hordas se entienden por señales y cuernos de guerra",
-"moneda": "Colmillo y trueque, sin moneda acuñada propia: se pagan con armas y botín",
+"moneda": "Colmillo de bronce fundido en molde, que se pesa y se tasa; entre hordas también se paga con armas y botín",
 "fiesta": "Gran Reunión de Hordas: los clanes se encuentran para disputas, juramentos y combates rituales en honor a Beyator",
 "gremio": "Compañía de Herreros de Armas de Guerra"
 },
@@ -86,13 +86,13 @@ window.CULTURA={
 },
 "shardak": {
 "lengua": "Katari, lengua suave de ríos y pantanos, con voces para cada tipo de agua",
-"moneda": "Garra de plata, usada en la costa y los ríos",
+"moneda": "Garra de plata acuñada con una garra en relieve, usada en la costa y los ríos",
 "fiesta": "Procesión del Dryndra: peregrinación por el río más sagrado, en honor a Ramois",
 "gremio": "Escuela de Cartógrafos y Pilotos del Dryndra"
 },
 "smot": {
 "lengua": "Smot, lengua susurrada de los valles sagrados",
-"moneda": "Vale de intercambio sellado, pues comercian poco con otras etnias",
+"moneda": "Sello de bronce con el sello del valle; casi no sale de él, pues comercian poco con otras etnias",
 "fiesta": "Susurro del Valle: ceremonia a Zelyra en los santuarios que los Kharargun profanan, según los Smot",
 "gremio": "Custodios de los Santuarios del Valle"
 },
@@ -103,7 +103,7 @@ window.CULTURA={
 "gremio": "Cancillería de Escribas de Dus"
 }
 },
-"monedas": "Ningún estado tiene el monopolio de la moneda: cada pueblo acuña o usa la suya (el siclo Dail, el koban Kaoriano, la libra Anor, el dinar Yundur…), y las casas de cambio y los bancos de Glomia, Simberia y Orkugi son los que fijan sus equivalencias. Los Mozgur, sin moneda propia, pagan con armas y botín, y los Kolvorn con piezas de madera selladas.",
+"monedas": "Ningún estado tiene el monopolio de la moneda: cada pueblo acuña o usa la suya (el siclo Dail, el koban Kaoriano, la libra Anor, el dinar Yundur…), y las casas de cambio y los bancos de Glomia, Simberia y Orkugi son los que fijan sus equivalencias. Los Mozgur funden colmillos de bronce y los pesan, y los Kolvorn usan piezas de latón selladas por sus gremios.",
 "lenguas": "Cada pueblo habla su lengua, pero en los puertos y las ferias se entiende una lengua franca de comercio, mezcla de términos Dail, Yundur y Kaorianos. Los templos de Dus conservan archivos en las lenguas más antiguas, y el Edoriano imperial se conserva como lengua de los eruditos aunque ya casi nadie lo hable en la calle.",
 "gremios": [
 [
