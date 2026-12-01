@@ -15,11 +15,11 @@ const nameT=(n,t)=>{if(t===1)return n;const f=FEM[n.split(' ')[0]]?1:0;const p=n
   // «Armadura de cuero» → «Armadura de cuero mejorada»; «Gambesón» → «Gambesón mejorado»
   return n+' '+ADJ[t][f];};
 const rangeH=t=>M.tiers[t-1].h;
-const priceSiclos=(t,p)=>{const [lo,hi]=rangeH(t),h=lo+p*(hi-lo),s=h*10;return t<=2?Math.round(s/5)*5:Math.round(s/10)*10;};
+const priceSiclos=(t,p)=>{const [lo,hi]=rangeH(t),h=lo+p*(hi-lo),s=h*10;return t===1?Math.round(s):t===2?Math.round(s/5)*5:Math.round(s/10)*10;};
 const ref=own=>own.id==='siclo'||own.id==='garra';
 const hd=own=>ref(own)?'':`<th>${esc(own.pl)}</th>`;
 const whole=x=>{const r=Math.round(x);return r<1?'—':r.toLocaleString('es-ES')};
-const cell=(s,own)=>`<td class="num">${fmt(s)}</td><td class="num">${whole(s/C.garra.v)}</td>${ref(own)?'':`<td class="num">${whole(s/own.v)}</td>`}`;
+const cell=(s,own)=>`<td class="num">${fmt(s)}</td><td class="num">${fmt(s/C.garra.v)}</td>${ref(own)?'':`<td class="num">${fmt(s/own.v)}</td>`}`;
 const coinName=(c,n)=>n===1?c.n:c.pl;
 
 /* ---- datos por nación (se usan también en la ficha de cada nación) ---- */
@@ -53,7 +53,6 @@ function tablaEquipo(X,tier){
 <h3>Armaduras</h3><div style="overflow-x:auto"><table class="eq">${ah}<tbody>${rowsA}</tbody></table></div>
 <h3>Armas principales</h3><div style="overflow-x:auto"><table class="eq">${head}<tbody>${rowsW}</tbody></table></div>
 <h3>Armas secundarias </h3><div style="overflow-x:auto"><table class="eq">${head}<tbody>${rowsS}</tbody></table></div>
-<p class="muted">Los precios en moneda propia se redondean a la moneda entera más cercana (el precio exacto es el de la columna de siclos). «—» significa que la pieza vale menos de media moneda y se paga con monedas menores.</p>
 <p class="muted">Las armas y armaduras únicas o con rasgos especiales cuestan lo mismo que el extremo alto de su tier, o más si el Director de Juego lo decide.</p>`;}
 
 function tablaTransporte(X){const own=X.own;
@@ -120,7 +119,7 @@ viewEquipo.after=sel=>{
   $('#cv-s').onclick=()=>{const a=$('#cv-a'),b=$('#cv-b'),t=a.value;a.value=b.value;b.value=t;cv()};cv();
   const ps=()=>{const own=X.own,r=M.pasajes[+$('#ps-t').value],d=parseFloat($('#ps-d').value)||0,n=Math.max(1,parseInt($('#ps-n').value)||1),k=M.peligro[+$('#ps-p').value][1];
     const base=r.p*d/100*n,tot=base*k,dias=d/r.km;
-    $('#ps-o').textContent=`${fmt(tot)} siclos = ${whole(tot/C.garra.v)} garras ≈ ${whole(tot/own.v)} ${own.pl.toLowerCase()} (base ${fmt(base)} siclos × ${String(k).replace('.',',')}). Duración aproximada: ${fmt(dias)} días.`};
+    $('#ps-o').textContent=`${fmt(tot)} siclos = ${fmt(tot/C.garra.v)} garras = ${fmt(tot/own.v)} ${own.pl.toLowerCase()} (base ${fmt(base)} siclos × ${String(k).replace('.',',')}). Duración aproximada: ${fmt(dias)} días.`};
   ['#ps-t','#ps-d','#ps-n','#ps-p'].forEach(x=>{$(x).oninput=ps;$(x).onchange=ps});ps();};
 window.EXTRA.equipo=viewEquipo; window.EXTRA.titles.equipo='Equipo y monedas';
 })();
