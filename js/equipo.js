@@ -4,6 +4,7 @@ const M=window.MONEDAS; if(!M||!window.EXTRA) return;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=(s,r=document)=>r.querySelector(s);
 const C=Object.fromEntries(M.monedas.map(c=>[c.id,c]));
+const BASE=M.monedas.filter(c=>!c.base), VARS=M.monedas.filter(c=>c.base);
 const NATS=window.NACIONES||[]; const NID=Object.fromEntries(NATS.map(n=>[n.id,n]));
 const PREF=/^(Reino|Gran Ducado|Divino Ducado|Ducado|Horda|Hordas Unidas|Tribus Unidas|Triunvirato|Federación|Khanato|Clanes|Imperio|República|Principado|Condado) de /;
 const sh=id=>NID[id]?NID[id].name.replace(PREF,''):id;
@@ -22,7 +23,7 @@ const coinName=(c,n)=>n===1?c.n:c.pl;
 
 /* ---- datos por nación (se usan también en la ficha de cada nación) ---- */
 window.monedaRows=id=>{const d=M.naciones[id]; if(!d) return [];
-  const m=C[d.m], rows=[['Moneda local',`${m.n} (${m.metal}); 1 ${m.n.toLowerCase()} = ${fmt(m.v)} siclo${m.v===1?'':'s'} = ${fmt(m.v/C.garra.v)} garra${m.v/C.garra.v===1?'':'s'}`]];
+  const m=C[d.m], rows=[['Moneda local',`${m.n} (${m.base?'variante del '+C[m.base].n.toLowerCase()+', ':''}${m.metal}); 1 ${m.n.toLowerCase()} = ${fmt(m.v)} siclo${m.v===1?'':'s'} = ${fmt(m.v/C.garra.v)} garra${m.v/C.garra.v===1?'':'s'}`]];
   if(d.a.length) rows.push(['También acepta',d.a.map(x=>C[x].pl).join(', ')]);
   if(d.r.length) rows.push(['No acepta (enemistad)',d.r.map(x=>`${C[x[0]].pl} de ${x[1].map(sh).join(', ')}`).join('; ')+'. Solo se pueden cambiar en una casa de cambio, con una comisión del '+M.cambio.enemistado]);
   if(d.e.length) rows.push(['Enemistada con',d.e.map(sh).join(', ')]);
@@ -31,10 +32,11 @@ window.monedaRows=id=>{const d=M.naciones[id]; if(!d) return [];
 /* ---- vista ---- */
 const GOLD='Daggerheart mide el oro en puñados, bolsas y cofres. Aquí lo traducimos a monedas para que cada compra tenga su precio sin salirse de las horquillas del manual: el equipo de Tier 1 cuesta de 1 a 5 puñados, el de Tier 2 de 1 a 2 bolsas, el de Tier 3 de 5 a 10 bolsas y el de Tier 4 de 1 a 2 cofres. Para el cálculo, 1 puñado = 10 monedas, 1 bolsa = 10 puñados y 1 cofre = 10 bolsas, y la moneda de referencia es el siclo.';
 function tablaMonedas(){
-  const ord=[...M.monedas].sort((a,b)=>a.v-b.v);
+  const ord=[...BASE].sort((a,b)=>a.v-b.v);
   return `<h2>Equivalencias entre monedas</h2>
 <p class="prose">Se toman dos monedas de referencia: el <strong>siclo</strong> para Dirianur (la moneda de los Dail, con 13 estados, y la aceptada en toda la costa oriental) y la <strong>garra</strong> para Numaria (la moneda de los Katari, que también reúnen 13 estados). <strong>1 garra = 5 siclos.</strong> Las demás se expresan en ambas.</p>
 <div style="overflow-x:auto"><table class="eq"><thead><tr><th>Moneda</th><th>Pueblo</th><th>Metal</th><th>En siclos</th><th>En garras</th><th>Se usa como</th></tr></thead><tbody>${ord.map(c=>`<tr><td><strong>${esc(c.n)}</strong></td><td>${esc(c.pueblo)}</td><td>${esc(c.metal)}</td><td class="num">${fmt(c.v)}</td><td class="num">${fmt(c.v/C.garra.v)}</td><td>${esc(c.nota)}</td></tr>`).join('')}</tbody></table></div>
+${VARS.length?`<h3>Variantes con nombre propio</h3><p class="prose">Cuando dos estados enemistados comparten la misma moneda, cada uno acuña una variante con nombre y marca propios. Vale lo mismo que la moneda base, se acepta como ella en cualquier mercado y solo la rechaza el estado enemigo.</p><div style="overflow-x:auto"><table class="eq"><thead><tr><th>Variante</th><th>Moneda base</th><th>Estado</th><th>En siclos</th></tr></thead><tbody>${VARS.map(c=>`<tr><td><strong>${esc(c.n)}</strong></td><td>${esc(C[c.base].n)}</td><td>${esc(sh(c.estado))}</td><td class="num">${fmt(c.v)}</td></tr>`).join('')}</tbody></table></div>`:''}
 <p class="muted">Esta conversión es sin comisión. Cambiar en una casa de cambio cuesta ${M.cambio.normal} del valor cambiado (más cerca del 2 % si es entre pueblos vecinos y aliados, más cerca del 5 % si hay que traer la moneda de lejos) y ${M.cambio.enemistado} si se cambian monedas de naciones enemistadas. Los bancos de Glomia, Simberia y Orkugi cambian entre cualquier pareja de monedas.</p>`;}
 function reglas(){return `<h2>Qué moneda se acepta dónde</h2><div class="prose"><p>Cada nación comercia con una moneda local. Además, en sus mercados se aceptan las monedas de los vecinos y las de uso extendido de su zona: el siclo en la costa oriental de Dirianur, el koban en la Liga del Hielo Marino, el dinar en el Mar de Kohna y el marco de hierro en las montañas. <strong>Dos naciones enemistadas no aceptan la moneda de la otra</strong> en sus mercados, pero sí permiten cambiarla en las casas de cambio, con una comisión del ${M.cambio.enemistado} en lugar del ${M.cambio.normal} habitual. La ficha de cada nación indica su moneda, las que acepta y las que rechaza.</p><p>Todas las monedas son metálicas y están acuñadas o selladas, por lo que resultan difíciles de falsificar. Los Mozgur funden colmillos de bronce en molde y los pesan; entre hordas también pagan con armas y botín.</p></div>`;}
 function tablaEquipo(X,tier){
@@ -77,10 +79,10 @@ function ctx(sel){
     const info=window.monedaRows(id).map(r=>`<li><strong>${esc(r[0])}:</strong> ${esc(r[1])}</li>`).join('');
     return {mode:'n',key:id,own:c,arm:ALLARM,arma:ALLARMA,mids:ALLMONT,label:sh(id),head:`Precios en la moneda local de <strong>${esc(NID[id]?NID[id].name:id)}</strong>: ${esc(c.n)}. Se muestra todo el catálogo.<ul class="muted" style="margin:.3rem 0 0 1.1rem">${info}</ul>`};}
   const c=C.siclo;return {mode:'m',key:'siclo',own:c,arm:ALLARM,arma:ALLARMA,mids:ALLMONT,label:c.pl,head:`Precios en <strong>${esc(c.pl)}</strong> (${esc(c.pueblo)}; 1 = ${fmt(c.v)} siclos). Se muestra todo el catálogo.`};}
-const optsFor=X=>X.mode==='m'?[...M.monedas].sort((a,b)=>a.v-b.v).map(c=>`<option value="m-${c.id}"${c.id===X.key?' selected':''}>${esc(c.pl)} · ${esc(c.pueblo)}</option>`).join('')
+const optsFor=X=>X.mode==='m'?[...BASE].sort((a,b)=>a.v-b.v).map(c=>`<option value="m-${c.id}"${c.id===X.key?' selected':''}>${esc(c.pl)} · ${esc(c.pueblo)}</option>`).join('')
  :X.mode==='n'?[...NATS].sort((a,b)=>a.name.localeCompare(b.name,'es')).map(n=>`<option value="n-${n.id}"${n.id===X.key?' selected':''}>${esc(n.name)}</option>`).join('')
  :'';
-function convertidor(){const ord=[...M.monedas].sort((a,b)=>a.v-b.v);
+function convertidor(){const ord=[...BASE].sort((a,b)=>a.v-b.v);
   const op=sel=>ord.map(c=>`<option value="${c.id}"${c.id===sel?' selected':''}>${esc(c.pl)} · ${esc(c.pueblo)}</option>`).join('');
   return `<h2>Conversor de moneda</h2><div class="pj-fix" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end"><label>Cantidad<input id="cv-q" type="number" min="0" step="any" value="10" style="width:100%;padding:.4rem;font:inherit"></label>
 <label>De<select id="cv-a">${op('siclo')}</select></label><button type="button" id="cv-s" class="btn" title="Intercambiar" style="padding:.45rem .9rem;justify-self:start">⇄</button>
@@ -104,7 +106,7 @@ viewEquipo.after=sel=>{
   $('#eq-m').onchange=e=>{const m=e.target.value;location.hash='#/equipo/'+(m==='n'?'n-'+(NATS[0]?NATS[0].id:''):'m-siclo')};
   $('#eq-p').onchange=e=>{location.hash='#/equipo/'+e.target.value};
   const draw=()=>{out.innerHTML=tablaEquipo(X,$('#eq-t').value)};$('#eq-t').onchange=draw;draw();
-  const ord=[...M.monedas].sort((a,b)=>a.v-b.v);
+  const ord=[...BASE].sort((a,b)=>a.v-b.v);
   const cv=()=>{const q=parseFloat($('#cv-q').value)||0,a=C[$('#cv-a').value],b=C[$('#cv-b').value],k=$('#cv-c').value;
     const r=q*a.v/b.v,sic=q*a.v;
     $('#cv-o').textContent=`${fmt(q)} ${coinName(a,q)} equivalen a ${fmt(r)} ${coinName(b,r)}.`;
