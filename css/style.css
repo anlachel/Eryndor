@@ -277,3 +277,5 @@ mark{background:#ffd27a;color:#111;border-radius:3px;padding:0 .1em}
 .fch .dh .art img{width:100%;height:100%;object-fit:cover}
 .fch .dh .artb{position:absolute;right:4px;bottom:4px;display:flex;gap:2px;opacity:.25;transition:opacity .15s}.fch .dh .art:hover .artb{opacity:1}
 .fch .dh header b{color:var(--dc)}
+.fch .dh .tx p{margin:.35rem 0}.fch .dh .tx p.sp{margin-top:.8rem}.fch .dh .tx ul.bl{margin:.3rem 0 .3rem 1.1rem;padding:0}.fch .dh .tx li{margin:.2rem 0}.fch .dh .tx b{color:var(--dc)}
+.fch .dh .tx i{font-style:italic;color:color-mix(in srgb,var(--dc) 35%,#e9e4d8)}

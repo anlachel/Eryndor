@@ -162,11 +162,21 @@ const ARTK='eryndor_arte_v1';let ARTE={};try{ARTE=JSON.parse(localStorage.getIte
 function guardaArte(){try{localStorage.setItem(ARTK,JSON.stringify(ARTE))}catch(e){alert('No cabe más arte en el navegador; quita alguna imagen.')}}
 function arteHtml(id,dom){const a=ARTE[id];return `<div class="art" style="--dc:${(DOM[dom]||['#999'])[0]}">${a?`<img src="${a}" alt="">`:emblema(dom,true)}<span class="artb"><button type="button" class="btn s" data-arte="${esc(id)}" title="Poner tu propia ilustración">🖼</button>${a?`<button type="button" class="btn s" data-arte-x="${esc(id)}" title="Quitar la ilustración">✕</button>`:''}</span></div>`}
 function pideArte(id){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,420/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ARTE[id]=c.toDataURL('image/jpeg',.8);guardaArte();render()};im.src=r.result};r.readAsDataURL(f)};i.click()}
+const REG=new RegExp('(?<![\\p{L}])(?:(?:tiradas? de (?:lanzamiento de hechizos|instinto|agilidad|fuerza|presencia|conocimiento|finura|esperanza|reacción))|(?:dados? de (?:esperanza|miedo|dualidad))|(?:espacios? de (?:estrés|punto de golpe|puntos de golpe|armadura))|(?:puntos? de (?:golpe|estrés))|(?:puntuación de armadura)|(?:umbrales? de daño(?: severo| mayor| menor)?)|(?:daño (?:mágico|físico))|(?:esperanzas?|miedos?|estrés|competencia|evasión|dificultad|ventaja|desventaja|vault|experiencias?)|(?:éxitos? críticos?)|(?:con (?:esperanza|miedo))|(?:descansos? (?:cortos?|largos?))|(?:tiempo de descanso))(?![\\p{L}])|(?<![\\p{L}])(?:Cuerpo a Cuerpo|Muy Cerca|Muy Lejos|Cerca|Lejos)(?![\\p{L}])','giu');
+const REGCS=/^(?:Cuerpo a Cuerpo|Muy Cerca|Muy Lejos|Cerca|Lejos)$/;
+function cursiva(h){return h.split(/(<[^>]+>)/).map(x=>x[0]==='<'?x:x.replace(REG,m=>{if(/^(cuerpo|muy|cerca|lejos)/i.test(m)&&!REGCS.test(m))return m;return '<i>'+m+'</i>'})).join('')}
+function fmtTxt(t){
+  const lab=/(^|[.!?]\s+)([^.:!?•]{1,45}):\s/g;
+  const seg=x=>esc(x).replace(lab,(m,pre,l)=>{if(l.split(/\s+/).length>5||l.indexOf(',')>=0)return m;return (pre?pre.trim()+'</p><p class="sp">':'')+'<b>'+l+':</b> '});
+  const parts=t.split(/\s*•\s*/);let h='<p>'+seg(parts[0])+'</p>';
+  if(parts.length>1){let cola='';const li=parts.slice(1);const u=li.length-1,m=li[u].match(/^(.*?[.!?])\s+([A-ZÁÉÍÓÚÑ¿¡].*)$/);if(m){li[u]=m[1];cola=m[2]}
+    h+='<ul class="bl">'+li.map(x=>'<li>'+seg(x)+'</li>').join('')+'</ul>';if(cola)h+='<p>'+seg(cola)+'</p>'}
+  return '<div class="tx">'+cursiva(h)+'</div>'}
 function tarjeta(c,acc,cls){
   const col=(DOM[c.dominio]||['#999'])[0];
   return `<article class="card dh ${cls||''}" style="--dc:${col}"><div class="top"><span class="lvl">${c.nivel}</span><span class="tp">${emblema(c.dominio)} ${esc(c.tipo)}</span><span class="rc" title="Coste de Recuperación">⟳ ${c.coste_recuperacion}</span></div>${arteHtml(c.id,c.dominio)}
 <header><b>${esc(c.nombre)}</b><small>${esc(c.name_en)} · ${esc(c.dominio)}</small></header>
-<p>${esc(c.texto)}</p>${acc||''}</article>`;
+${fmtTxt(c.texto)}${acc||''}</article>`;
 }
 function vCartas(){
   const tot=totalCartas(), n=S.cartas.length;
