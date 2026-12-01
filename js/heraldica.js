@@ -19,7 +19,10 @@ function ext(ch,C){ // figura heráldica externa (Armoria / wappenwiki), recolor
   if(ch==='hatchet'||ch==='axe'){ // la hoja lleva el color de la figura y el mango va en madera
     const wood=C===T.tenne?T.sable:T.tenne;
     return `<svg x="-24" y="-24" width="48" height="48" viewBox="${g.vb}" overflow="visible" style="--secondary:${C};--tertiary:${ter};--stroke:${INK}"><g fill="${wood}" stroke="#000">${g.b}</g></svg>`; }
-  return `<svg x="-24" y="-24" width="48" height="48" viewBox="${g.vb}" overflow="visible" style="--secondary:${sec};--tertiary:${ter};--stroke:${INK}"><g fill="${C}" stroke="#000">${g.b}</g></svg>`;
+  let body=g.b;
+  if(ch==='stagPassant'){ // cuernos del ciervo siempre en plata (caminan por un campo de otro color); se localizan por su posición en el SVG
+    let n=-1; body=body.replace(/<path\b/g,m=>{ n++; return (n===5||n===10||n===12)?'<path style="fill:'+T.argent+'"':m; }); }
+  return `<svg x="-24" y="-24" width="48" height="48" viewBox="${g.vb}" overflow="visible" style="--secondary:${sec};--tertiary:${ter};--stroke:${INK}"><g fill="${C}" stroke="#000">${body}</g></svg>`;
 }
 function charge(ch,C){ // figura centrada en (0,0), caja aprox. 40x40
   const m3=/^(.+)x3$/.exec(ch);
