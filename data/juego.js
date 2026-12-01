@@ -22,10 +22,10 @@ clases:{
   ["Bone","En las Compañías de Guerra Mozgur y en los ejércitos de Thardalion es la experiencia táctica del veterano; entre los Kharargun, el saber de los clanes que llevan siglos en guerra de frontera."]
  ]},
 oro:{
- texto:"El manual mide el oro en puñados, bolsas y cofres: 10 puñados son 1 bolsa y 10 bolsas son 1 cofre. No fija precios y deja que el Director de Juego los determine según el oro que reparta. Como regla opcional del manual, 10 monedas equivalen a 1 puñado.",
+ texto:"El manual mide el oro en puñados, bolsas y cofres: 10 puñados son 1 bolsa y 10 bolsas son 1 cofre. No fija precios y deja que el Director de Juego los determine según el oro que reparta. Como regla opcional del manual, 10 monedas equivalen a 1 puñado; en Eryndor esas monedas son siclos Dail o garras Shar’dak, y el precio del equipo se da en la sección «Equipo y monedas».",
  reglas:[
-  ["Monedas locales","Siclo Dail, koban Kaoriano, libra Anor, dinar Yundur, marco de hierro y demás monedas de Eryndor cuentan todas como 1 moneda de la regla opcional (10 monedas = 1 puñado). Sus diferencias de prestigio son solo de ambientación."],
-  ["Casas de cambio","Cambiar entre monedas de pueblos distintos en las casas de cambio y los bancos de Glomia, Simberia y Orkugi cuesta una comisión sugerida de 1 moneda por cada puñado cambiado."],
+  ["Monedas locales","Cada nación comercia con una moneda local y cada moneda tiene un valor distinto. Se toman dos como referencia: el siclo Dail para Dirianur y la garra Shar’dak para Numaria (1 garra = 5 siclos). La sección «Equipo y monedas» da la equivalencia de las dieciséis monedas de Eryndor y los precios del equipo de cada tier."],
+  ["Casas de cambio","Cambiar entre monedas de pueblos distintos en las casas de cambio y los bancos de Glomia, Simberia y Orkugi cuesta una comisión del 2 al 5 % del valor cambiado. Entre naciones enemistadas, que no aceptan la moneda de la otra en sus mercados, el cambio sigue permitido pero cuesta del 5 al 10 %."],
   ["Pueblos sin moneda","Los Mozgur y los Kolvorn no acuñan moneda: se les paga con objetos, armas o piezas selladas valoradas en puñados."],
   ["Escala orientativa","Puñado: el gasto cotidiano de un aventurero (comida, alojamiento, equipo básico). Bolsa: equipo de calidad o el pago de una compañía mercenaria por una misión corta. Cofre: una fortuna, como un barco, una casa fuerte o el rescate de un noble."],
   ["Más de un cofre","El manual obliga a guardar el oro que excede de un cofre. En Eryndor se deposita en un banco (Banco de Gilidar, Banco de la Ley de Vildevium o Casa de Comercio del Golfo) o se invierte en una empresa comercial."]

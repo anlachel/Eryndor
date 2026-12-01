@@ -95,7 +95,7 @@ function juegoBlock(){
 <h3>Ascendencias</h3><div class="prose"><p>${esc(J.ascendencias.texto)}</p></div><dl class="facts">${J.ascendencias.mapa.map(e=>`<dt>${esc(e[0])}</dt><dd>${e[1].map(pn).join(', ')}</dd>`).join('')}</dl>
 <h3>Clases y dominios</h3><div class="prose"><p>${esc(J.clases.texto)}</p></div><dl class="facts">${J.clases.ejemplos.map(e=>`<dt>${esc(e[0])}</dt><dd>${esc(e[1])}</dd>`).join('')}</dl>
 <h3>Oro y monedas</h3><div class="prose"><p>${esc(J.oro.texto)}</p></div><dl class="facts">${J.oro.reglas.map(e=>`<dt>${esc(e[0])}</dt><dd>${esc(e[1])}</dd>`).join('')}</dl>
-<h3>Armas y armaduras por pueblo</h3><div class="prose"><p>${esc(J.equipo.texto)}</p></div><dl class="facts">${J.equipo.pueblos.map(e=>`<dt>${pn(e[0])}</dt><dd>${esc(e[1])}. Armas: ${esc(e[2])}.</dd>`).join('')}</dl>
+<p><a href="#/equipo">Ver el equipo con precios por pueblo y tier, y la tabla de equivalencias de monedas →</a></p><h3>Armas y armaduras por pueblo</h3><div class="prose"><p>${esc(J.equipo.texto)}</p></div><dl class="facts">${J.equipo.pueblos.map(e=>`<dt>${pn(e[0])}</dt><dd>${esc(e[1])}. Armas: ${esc(e[2])}.</dd>`).join('')}</dl>
 <p class="muted">${esc(J.pendiente)}</p>`;
 }
 function cultureBlock(){
@@ -285,7 +285,7 @@ function heraldPanel(n){
 function gentPl(id){const g=(window.GENT||{})[id];if(!g)return '';const pl=/o$/.test(g)?g+'s':/e$/.test(g)?g+'s':g+'es';return 'los '+pl+(/o$/.test(g)?' (f.: '+g.slice(0,-1)+'a)':'')}
 views.nacion=id=>{
   const n=N.find(x=>x.id===id); if(!n) return notFound();
-  const rows=[['Gobierna',n.govEth],['Pueblos',n.eths],['Habitantes',gentPl(n.id)],['Producto estrella',(window.ECON||{})[n.id]],['Capital',n.capital],['Religión',n.rel],['Gobernante',n.ruler]].filter(r=>r[1]);
+  const rows=[['Gobierna',n.govEth],['Pueblos',n.eths],['Habitantes',gentPl(n.id)],['Producto estrella',(window.ECON||{})[n.id]],['Capital',n.capital],['Religión',n.rel],['Gobernante',n.ruler],...(window.monedaRows?window.monedaRows(n.id):[])].filter(r=>r[1]);
   return `<p class="crumb"><a href="#/naciones">Naciones</a> › ${esc(n.name)}</p>
   <p class="eyebrow">${esc(n.loc)}</p><h1>${esc(n.name)}</h1>
   <dl class="facts">${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>
@@ -695,7 +695,7 @@ function route(){
   else if(window.EXTRA&&typeof window.EXTRA[a]==='function'){const X=window.EXTRA[a];v=X(b);after=X.after?()=>X.after(b):null}
   else v=notFound();
   main.innerHTML=v; if(after) after();
-  $$('nav a').forEach(x=>x.classList.toggle('on',x.dataset.r===a||(x.dataset.r==='herramientas'&&['personaje','nombres','buscar','cronologia','relaciones'].includes(a))));
+  $$('nav a').forEach(x=>x.classList.toggle('on',x.dataset.r===a||(x.dataset.r==='herramientas'&&['personaje','nombres','buscar','cronologia','relaciones','equipo'].includes(a))));
   $('nav').classList.remove('open'); $('.burger').setAttribute('aria-expanded','false');
   window.scrollTo(0,0); if(a==='religion'&&!b&&godBack&&godLast){const el=document.querySelector('.god[data-id="'+godLast+'"]'); if(el) el.scrollIntoView({block:'center'});} godBack=(a==='religion'&&!!b); main.focus({preventScroll:true});
   document.title=(a?(({mundo:'El Mundo',religion:'Religión',pueblos:'Pueblos',naciones:'Naciones',mapa:'Mapa',historia:'Historia',personaje:'Personaje',...((window.EXTRA||{}).titles||{})}[a]||'')+' · '):'')+'La Barrera de Eryndor';
