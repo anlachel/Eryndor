@@ -17,21 +17,32 @@ const NID=Object.fromEntries(N.map(n=>[n.id,n]));
 
 let S=nuevo(), paso=0, msg='', aviso='';
 
-function nuevo(){return {paso:0,nombre:'',nacion:'',dios:'',asc:'',com:'',clase:'',sub:'',rasgos:[null,null,null,null,null,null],
+function nuevo(){return {paso:0,nombre:'',nacion:'',dios:'',asc:'',mix:{on:false,a:'',b:'',nombre:''},com:'',clase:'',sub:'',rasgos:[null,null,null,null,null,null],
   arma:'',arma2:'',armadura:'',exp:['',''],nivel:1,cartas:[],equipo:[],vault:[],estres:0,descanso:false,creada:false}}
-function load(){try{const j=localStorage.getItem(KEY);return j?JSON.parse(j):null}catch(e){return null}}
+function load(){try{const j=localStorage.getItem(KEY);if(!j)return null;const o=JSON.parse(j);o.mix=o.mix||{on:false,a:'',b:'',nombre:''};return o}catch(e){return null}}
 function save(){S.paso=paso;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 const K=()=>S.clase?PJ.clases[S.clase]:null;
 const doms=()=>K()?K().dom:[];
 const cartasClase=()=>CARTAS.filter(c=>doms().includes(c.domain_en));
 const credoNacion=()=>{const out=[];(CR[S.nacion]||[]).forEach(([e,gs])=>gs.forEach(g=>{if(!out.includes(g))out.push(g)}));return out};
+/* Ascendencia: una sola (sus 2 características) o mixta (1.ª de una y 2.ª de otra, regla «Ascendencia mixta» del libro) */
+function ancestria(){
+  if(S.mix.on){
+    const A=PJ.asc[S.mix.a],B=PJ.asc[S.mix.b]; if(!A||!B||S.mix.a===S.mix.b) return null;
+    return {mixta:true,nombre:S.mix.nombre.trim()||(A[0]+'-'+B[0]),linaje:A[0]+' + '+B[0],feats:[[A[1][0][0],A[1][0][1],A[0]],[B[1][1][0],B[1][1][1],B[0]]]};
+  }
+  const A=PJ.asc[S.asc]; if(!A) return null;
+  return {mixta:false,nombre:A[0],linaje:A[0],feats:A[1].map(f=>[f[0],f[1],A[0]])};
+}
+const tieneRasgo=n=>{const a=ancestria();return !!a&&a.feats.some(f=>f[0]===n)};
 const armorSel=()=>S.armadura?PJ.armaduras[S.armadura]:null;
 function stats(){
   const k=K(),a=armorSel(); if(!k) return null;
   let eva=k.eva+(a?a[5]:0), pg=k.pg, est=6;
-  if(S.asc==='Humano') est++; if(S.asc==='Gigante') pg++; if(S.asc==='Simiah') eva++;
-  return {eva,pg,est,esp:2,score:a?a[3]:0,menor:a?a[1]+S.nivel:null,mayor:a?a[2]+S.nivel:null,comp:1};
+  if(tieneRasgo('Aguante')) est++; if(tieneRasgo('Resistencia')) pg++; if(tieneRasgo('Ágil')) eva++;
+  const bono=tieneRasgo('Caparazón')?1:0; // bonificación a los umbrales igual a la Competencia
+  return {eva,pg,est,esp:2,score:a?a[3]:0,menor:a?a[1]+S.nivel+bono:null,mayor:a?a[2]+S.nivel+bono:null,comp:1};
 }
 const totalCartas=()=>S.nivel+1; // 2 al empezar y 1 más por nivel
 const activas=()=>S.equipo.map(i=>cardById[i]);
@@ -74,7 +85,7 @@ function cabecera(){
 }
 function okPaso(i){
   if(S.creada) return true;
-  if(i===0) return S.nombre.trim()&&S.nacion&&S.dios&&S.asc&&S.com;
+  if(i===0) return S.nombre.trim()&&S.nacion&&S.dios&&S.com&&ancestria();
   if(i===1) return S.clase&&S.sub;
   if(i===2) return S.rasgos.every(v=>v!==null)&&[...S.rasgos].sort().join()===[...VALORES].sort().join()&&S.arma&&S.armadura;
   if(i===3) return S.cartas.length===totalCartas();
@@ -82,6 +93,9 @@ function okPaso(i){
 }
 const opt=(v,t,sel)=>`<option value="${esc(v)}" ${sel?'selected':''}>${esc(t)}</option>`;
 
+function cartaAsig(tipo,nombre,feats,sub,extra){
+  return `<article class="card asig"><header><b>${esc(nombre)}</b><small>${esc(tipo)}</small></header>${sub?`<div class="meta">Linaje: ${esc(sub)}</div>`:''}${feats.map(f=>`<p><b>${esc(f[0])}.</b> ${esc(f[1])}</p>`).join('')}${extra||''}<footer><span class="tag eq">Siempre activa</span></footer></article>`;
+}
 function vIdentidad(){
   const conts=[...new Set(N.map(n=>n.cont))];
   const sug=credoNacion(), g=Object.fromEntries(G.map(x=>[x.id,x]));
@@ -93,12 +107,17 @@ function vIdentidad(){
 <label>Religión <small>(cualquier dios; ★ = credo de tu nación)</small><select id="f-dios"><option value="">— elige —</option>
 ${sug.length?`<optgroup label="★ Credo de tu nación">${sug.map(id=>g[id]?opt(id,'★ '+g[id].name+' — '+g[id].domain,id===S.dios):'').join('')}</optgroup>`:''}
 <optgroup label="Todos los dioses">${G.slice().sort((a,b)=>a.name.localeCompare(b.name,'es')).map(x=>opt(x.id,x.name+' — '+x.domain+' ('+x.pantheon+')',x.id===S.dios)).join('')}</optgroup></select></label>
-<label>Ascendencia <small>(libre, no depende de la nación)</small><select id="f-asc"><option value="">— elige —</option>${Object.keys(PJ.asc).map(k=>opt(k,PJ.asc[k][0],k===S.asc)).join('')}</select></label>
+${S.mix.on?'':`<label>Ascendencia <small>(libre, no depende de la nación)</small><select id="f-asc"><option value="">— elige —</option>${Object.keys(PJ.asc).map(k=>opt(k,PJ.asc[k][0],k===S.asc)).join('')}</select></label>`}
 <label>Comunidad<select id="f-com"><option value="">— elige —</option>${Object.keys(PJ.comunidades).map(k=>opt(k,PJ.comunidades[k][0]+' ('+k+')',k===S.com)).join('')}</select></label>
 </div>
 ${nac?`<p class="muted">${esc(nac.name)} · ${esc(nac.loc)}</p>`:''}
-${S.asc?`<div class="box"><h3>${esc(PJ.asc[S.asc][0])}</h3>${PJ.asc[S.asc][1].map(f=>`<p><b>${esc(f[0])}.</b> ${esc(f[1])}</p>`).join('')}</div>`:''}
-${S.com?`<div class="box"><h3>${esc(PJ.comunidades[S.com][0])}</h3><p class="muted">${esc(PJ.comunidades[S.com][1])}</p><p><b>${esc(PJ.comunidades[S.com][2])}.</b> ${esc(PJ.comunidades[S.com][3])}</p></div>`:''}`;
+<div class="box"><label class="chk" style="margin:0"><input type="checkbox" id="f-mix" ${S.mix.on?'checked':''}> Ascendencia mixta (cruce de razas)</label>
+${S.mix.on?`<p class="muted">Tu personaje desciende de varias ascendencias. Se elige la <b>primera</b> característica de una ascendencia y la <b>segunda</b> de otra distinta; ambas se anotan en una carta especial. Si el linaje tiene más de dos, solo cuentan dos para la mecánica (las demás, en el aspecto o el trasfondo).</p>
+<div class="grid2"><label>Primera característica, de la ascendencia<select id="f-mixa"><option value="">— elige —</option>${Object.keys(PJ.asc).map(k=>opt(k,PJ.asc[k][0]+' — '+PJ.asc[k][1][0][0],k===S.mix.a)).join('')}</select></label>
+<label>Segunda característica, de la ascendencia<select id="f-mixb"><option value="">— elige —</option>${Object.keys(PJ.asc).filter(k=>k!==S.mix.a).map(k=>opt(k,PJ.asc[k][0]+' — '+PJ.asc[k][1][1][0],k===S.mix.b)).join('')}</select></label>
+<label>Cómo se identifica (campo Herencia) <small>p. ej. «goblin-orco», «semigoblin» o un nombre propio</small><input id="f-mixn" value="${esc(S.mix.nombre)}" placeholder="${S.mix.a&&S.mix.b?esc(PJ.asc[S.mix.a][0]+'-'+PJ.asc[S.mix.b][0]):'Nombre del cruce'}"></label></div>`:''}</div>
+${ancestria()?cartaAsig(ancestria().mixta?'Ascendencia mixta · carta especial':'Ascendencia',ancestria().nombre,ancestria().feats.map(f=>[f[0]+(ancestria().mixta?' ('+f[2]+')':''),f[1]]),ancestria().mixta?ancestria().linaje:''):''}
+${S.com?cartaAsig('Comunidad',PJ.comunidades[S.com][0],[[PJ.comunidades[S.com][2],PJ.comunidades[S.com][3]]],'',`<p class="muted">${esc(PJ.comunidades[S.com][1])}</p>`):''}`;
 }
 function vClase(){
   return `<h2>Tu clase</h2><p class="muted">Los dominios (y por tanto tus cartas) los fija la clase: tú eliges clase y subclase.</p>
@@ -150,7 +169,7 @@ function vFicha(){
   const w1=PJ.armas[S.arma],w2=S.arma2?PJ.armas[S.arma2]:null;
   const marks=(n,t,cls)=>Array.from({length:t},(_,i)=>`<i class="pip ${i<n?'on':''} ${cls}"></i>`).join('');
   return `<div class="hoja">
-<div class="hh"><div><h2 style="margin:0">${esc(S.nombre)}</h2><p class="muted">${esc(PJ.asc[S.asc][0])} · ${esc(PJ.comunidades[S.com][0])} · ${esc(nac.name)} · ${dios?esc(dios.name)+' ('+esc(dios.domain)+')':''}</p>
+<div class="hh"><div><h2 style="margin:0">${esc(S.nombre)}</h2><p class="muted">${esc(ancestria().nombre)}${ancestria().mixta?' ('+esc(ancestria().linaje)+')':''} · ${esc(PJ.comunidades[S.com][0])} · ${esc(nac.name)} · ${dios?esc(dios.name)+' ('+esc(dios.domain)+')':''}</p>
 <p><b>${esc(S.clase)}</b> — ${esc(PJ.subes[S.sub]||S.sub)} · Nivel <b>${S.nivel}</b></p></div>
 <div class="btns"><button class="btn" id="b-subir" ${S.nivel>=10?'disabled':''}>▲ Subir de nivel</button> <button class="btn s" id="b-nuevo">Nuevo personaje</button></div></div>
 <div class="traits">${PJ.rasgos.map((r,i)=>`<div class="tr"><label>${r}</label><b>${fmt(tr[i])}</b><small>${PJ.verbos[i].join(' · ')}</small></div>`).join('')}</div>
@@ -160,7 +179,11 @@ function vFicha(){
 <div class="box"><b>Esperanza</b><div>${marks(2,6,'hp')}</div></div></div>
 <div class="grid2"><div class="box"><h3>Armas</h3><p>${esc(w1[0])} — ${esc(w1[1])}, ${esc(w1[2])}, ${esc(w1[3])}</p>${w2?`<p>${esc(w2[0])} — ${esc(w2[1])}, ${esc(w2[2])}, ${esc(w2[3])}</p>`:''}<p>${esc(A[0])}${A[4]?' — '+esc(A[4]):''}</p></div>
 <div class="box"><h3>Experiencias</h3><p>${S.exp.filter(Boolean).map(e=>esc(e)+' +2').join('<br>')||'<span class="muted">—</span>'}</p></div></div>
-<div class="box"><h3>Características de subclase y clase</h3>${sub[3].map(f=>`<p><b>${esc(f[0])}.</b> ${esc(f[1])}</p>`).join('')}<p><b>${esc(k.esp[0])}.</b> ${esc(k.esp[1])}</p>${k.rc.map(f=>`<p><b>${esc(f[0])}.</b> ${esc(f[1])}</p>`).join('')}</div>
+<h2>Cartas asignadas</h2><p class="muted">No se eligen: las fijan tu ascendencia, comunidad, clase y subclase. Siempre están activas y no cuentan para el máximo de 5 del equipo.</p>
+<div class="cards">${cartaAsig(ancestria().mixta?'Ascendencia mixta · carta especial':'Ascendencia',ancestria().nombre,ancestria().feats.map(f=>[f[0]+(ancestria().mixta?' ('+f[2]+')':''),f[1]]),ancestria().mixta?ancestria().linaje:'')}
+${cartaAsig('Comunidad',PJ.comunidades[S.com][0],[[PJ.comunidades[S.com][2],PJ.comunidades[S.com][3]]])}
+${cartaAsig('Clase',S.clase+' · '+k.en,[[k.esp[0],k.esp[1]],...k.rc.map(f=>[f[0],f[1]])])}
+${cartaAsig('Subclase · fundamental',PJ.subes[S.sub]||S.sub,sub[3])}</div>
 <h2>Cartas</h2>
 <p class="muted">Pasar una carta del vault al equipo cuesta Estrés igual a su Coste de Recuperación, salvo en tiempo de descanso. <label class="chk"><input type="checkbox" id="c-desc" ${S.descanso?'checked':''}> Estoy en tiempo de descanso (sin coste)</label></p>
 ${msg?`<p class="aviso">${esc(msg)}</p>`:''}
@@ -189,6 +212,10 @@ function enlazar(){
   root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{paso=+b.dataset.go;msg='';render();window.scrollTo(0,0)});
   const us=$('#b-usar-sorteo'); if(us)us.onclick=()=>{S=window._fichaNueva;window._fichaNueva=null;paso=0;aviso='tomado';render()};
   const sg=$('#b-seguir'); if(sg)sg.onclick=()=>{window._fichaNueva=null;aviso='';render()};
+  const mx=$('#f-mix'); if(mx)mx.onchange=()=>{S.mix.on=mx.checked;if(S.mix.on&&!S.mix.a&&S.asc)S.mix.a=S.asc;if(!S.mix.on&&S.mix.a)S.asc=S.mix.a;render()};
+  const ma=$('#f-mixa'); if(ma)ma.onchange=()=>{S.mix.a=ma.value;if(S.mix.b===S.mix.a)S.mix.b='';S.asc=S.mix.a;render()};
+  const mb=$('#f-mixb'); if(mb)mb.onchange=()=>{S.mix.b=mb.value;render()};
+  const mn=$('#f-mixn'); if(mn)mn.oninput=()=>{S.mix.nombre=mn.value;save()};
   const sig=$('#b-sig'); if(sig)sig.onclick=()=>{if(paso===3)S.creada=true;paso++;msg='';render();window.scrollTo(0,0)};
   const ant=$('#b-ant'); if(ant)ant.onclick=()=>{paso--;msg='';render()};
   const v=(id,f)=>{const e=$(id);if(e)e.onchange=e.oninput=()=>{f(e.value);if(e.tagName==='SELECT'||e.id==='')render()}};
