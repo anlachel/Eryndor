@@ -15,7 +15,9 @@ const nameT=(n,t)=>{if(t===1)return n;const f=FEM[n.split(' ')[0]]?1:0;const p=n
   return n+' '+ADJ[t][f];};
 const rangeH=t=>M.tiers[t-1].h;
 const priceSiclos=(t,p)=>{const [lo,hi]=rangeH(t),h=lo+p*(hi-lo),s=h*10;return t===1?Math.round(s):t===2?Math.round(s/5)*5:Math.round(s/10)*10;};
-const cell=(s,own)=>`<td class="num">${fmt(s)}</td><td class="num">${fmt(s/C.garra.v)}</td><td class="num">${fmt(s/own.v)}</td>`;
+const ref=own=>own.id==='siclo'||own.id==='garra';
+const hd=own=>ref(own)?'':`<th>${esc(own.pl)}</th>`;
+const cell=(s,own)=>`<td class="num">${fmt(s)}</td><td class="num">${fmt(s/C.garra.v)}</td>${ref(own)?'':`<td class="num">${fmt(s/own.v)}</td>`}`;
 const coinName=(c,n)=>n===1?c.n:c.pl;
 
 /* ---- datos por nación (se usan también en la ficha de cada nación) ---- */
@@ -38,8 +40,8 @@ function reglas(){return `<h2>Qué moneda se acepta dónde</h2><div class="prose
 function tablaEquipo(X,tier){
   const own=X.own; const t=+tier;
   const arm=X.arm.map(i=>M.armaduras.find(a=>a.id===i)), arms=X.arma.map(i=>M.armas.find(a=>a.id===i));
-  const head=`<thead><tr><th>Objeto</th><th>Rasgo</th><th>Alcance</th><th>Daño</th><th>Manos</th><th>Efecto</th><th>Siclos</th><th>Garras</th><th>${esc(own.pl)}</th></tr></thead>`;
-  const ah=`<thead><tr><th>Armadura</th><th>Umbrales</th><th>Puntuación</th><th>Efecto</th><th>Siclos</th><th>Garras</th><th>${esc(own.pl)}</th></tr></thead>`;
+  const head=`<thead><tr><th>Objeto</th><th>Rasgo</th><th>Alcance</th><th>Daño</th><th>Manos</th><th>Efecto</th><th>Siclos</th><th>Garras</th>${hd(own)}</tr></thead>`;
+  const ah=`<thead><tr><th>Armadura</th><th>Umbrales</th><th>Puntuación</th><th>Efecto</th><th>Siclos</th><th>Garras</th>${hd(own)}</tr></thead>`;
   const rowsA=arm.map(a=>{const b=a.base[t-1];return `<tr><td><strong>${esc(nameT(a.n,t))}</strong></td><td class="num">${b[0]} / ${b[1]}</td><td class="num">${b[2]}</td><td>${esc(a.esp)}</td>${cell(priceSiclos(t,a.p),own)}</tr>`}).join('');
   const rowsW=arms.map(a=>`<tr><td><strong>${esc(nameT(a.n,t))}</strong></td><td>${esc(a.rasgo)}</td><td>${esc(a.alc)}</td><td class="num">${a.dano[t-1]} ${a.tipo==='mag'?'mág.':'fís.'}</td><td>${esc(a.manos)}</td><td>${esc(a.esp)}</td>${cell(priceSiclos(t,a.p),own)}</tr>`).join('');
   const rowsS=M.sec.map(a=>`<tr><td><strong>${esc(nameT(a.n,t))}</strong></td><td>${esc(a.rasgo)}</td><td>${esc(a.alc)}</td><td class="num">${a.dano[t-1]} fís.</td><td>${esc(a.manos)}</td><td>${esc(a.esp)}</td>${cell(priceSiclos(t,a.p),own)}</tr>`).join('');
@@ -47,38 +49,37 @@ function tablaEquipo(X,tier){
   return `<p class="muted">Tier ${t} (${M.tiers[t-1].lv}): el manual sitúa el equipo entre ${fmt(lo)} y ${fmt(hi)} puñados, es decir, entre ${fmt(lo*10)} y ${fmt(hi*10)} siclos (${fmt(lo*2)} a ${fmt(hi*2)} garras).</p>
 <h3>Armaduras</h3><div style="overflow-x:auto"><table class="eq">${ah}<tbody>${rowsA}</tbody></table></div>
 <h3>Armas principales</h3><div style="overflow-x:auto"><table class="eq">${head}<tbody>${rowsW}</tbody></table></div>
-<h3>Armas secundarias (de cualquier pueblo)</h3><div style="overflow-x:auto"><table class="eq">${head}<tbody>${rowsS}</tbody></table></div>
+<h3>Armas secundarias </h3><div style="overflow-x:auto"><table class="eq">${head}<tbody>${rowsS}</tbody></table></div>
 <p class="muted">Las armas y armaduras únicas o con rasgos especiales cuestan lo mismo que el extremo alto de su tier, o más si el Director de Juego lo decide.</p>`;}
 
 function tablaTransporte(X){const own=X.own;
   const mids=X.mids, MT=Object.fromEntries(M.monturas.map(m=>[m.id,m]));
-  const T=(titulo,rows,extra)=>`<h3>${titulo}</h3><div style="overflow-x:auto"><table class="eq"><thead><tr><th>Concepto</th><th>Notas</th><th>Siclos</th><th>Garras</th><th>${esc(own.pl)}</th></tr></thead><tbody>${rows.map(r=>`<tr><td><strong>${esc(r.n)}</strong></td><td>${esc(r.nota||'')}</td>${cell(r.p,own)}</tr>`).join('')}</tbody></table></div>${extra||''}`;
-  const mont=mids.length?T(X.mode==='p'?'Monturas que puede usar este pueblo':'Monturas',mids.map(i=>MT[i]),'<p class="muted">El manual fija la montura corriente en 3 bolsas (300 siclos). El resto de precios son sugerencias para el Director de Juego.</p>'):`<h3>Monturas</h3><p class="prose">${esc(X.label)} no suele montar: viaja a pie, en barco o en carro.</p>`;
+  const T=(titulo,rows,extra)=>`<h3>${titulo}</h3><div style="overflow-x:auto"><table class="eq"><thead><tr><th>Concepto</th><th>Notas</th><th>Siclos</th><th>Garras</th>${hd(own)}</tr></thead><tbody>${rows.map(r=>`<tr><td><strong>${esc(r.n)}</strong></td><td>${esc(r.nota||'')}</td>${cell(r.p,own)}</tr>`).join('')}</tbody></table></div>${extra||''}`;
+  const mont=mids.length?T('Monturas',mids.map(i=>MT[i]),'<p class="muted">El manual fija la montura corriente en 3 bolsas (300 siclos). El resto de precios son sugerencias para el Director de Juego.</p>'):`<h3>Monturas</h3><p class="prose">${esc(X.label)} no suele montar: viaja a pie, en barco o en carro.</p>`;
   return `<h2>Transporte</h2>${mont}${T('Carros y carromatos',M.vehiculos)}${T('Barcos',M.barcos,'<p class="muted">Un barco es una fortuna: 1 cofre (1.000 siclos) es lo mínimo. La tripulación se paga aparte.</p>')}
 <h3>Pasajes por distancia base</h3><p class="prose">El precio es por <strong>cada 100 km</strong> en una ruta segura y por persona. Durante la partida se multiplica por la peligrosidad de la ruta: ${M.peligro.map(x=>`×${String(x[1]).replace('.',',')} ${x[0].toLowerCase()}`).join('; ')}.</p>
-<div style="overflow-x:auto"><table class="eq"><thead><tr><th>Pasaje</th><th>Km por día</th><th>Siclos</th><th>Garras</th><th>${esc(own.pl)}</th></tr></thead><tbody>${M.pasajes.map(r=>`<tr><td><strong>${esc(r.n)}</strong></td><td class="num">${r.km}</td>${cell(r.p,own)}</tr>`).join('')}</tbody></table></div>
+<div style="overflow-x:auto"><table class="eq"><thead><tr><th>Pasaje</th><th>Km por día</th><th>Siclos</th><th>Garras</th>${hd(own)}</tr></thead><tbody>${M.pasajes.map(r=>`<tr><td><strong>${esc(r.n)}</strong></td><td class="num">${r.km}</td>${cell(r.p,own)}</tr>`).join('')}</tbody></table></div>
 <h3>Calculadora de pasaje</h3><div class="pj-fix" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-items:end"><label>Pasaje<select id="ps-t">${M.pasajes.map((r,i)=>`<option value="${i}">${esc(r.n)}</option>`).join('')}</select></label>
 <label>Distancia (km)<input id="ps-d" type="number" min="0" step="10" value="300" style="width:100%;padding:.4rem;font:inherit"></label>
 <label>Personas<input id="ps-n" type="number" min="1" step="1" value="1" style="width:100%;padding:.4rem;font:inherit"></label>
 <label>Peligrosidad<select id="ps-p">${M.peligro.map((x,i)=>`<option value="${i}">×${String(x[1]).replace('.',',')} · ${esc(x[0])}</option>`).join('')}</select></label></div><p id="ps-o" class="lead" style="margin:.4rem 0"></p>`;}
 function tablaGeneral(X){const own=X.own;
-  return `<h3>Gastos habituales</h3><div style="overflow-x:auto"><table class="eq"><thead><tr><th>Concepto</th><th>Siclos</th><th>Garras</th><th>${esc(own.pl)}</th></tr></thead><tbody>${M.general.map(g=>`<tr><td>${esc(g[0])}</td>${cell(g[1],own)}</tr>`).join('')}</tbody></table></div>`;}
+  return `<h3>Gastos habituales</h3><div style="overflow-x:auto"><table class="eq"><thead><tr><th>Concepto</th><th>Siclos</th><th>Garras</th>${hd(own)}</tr></thead><tbody>${M.general.map(g=>`<tr><td>${esc(g[0])}</td>${cell(g[1],own)}</tr>`).join('')}</tbody></table></div>`;}
 
 const PUEBLOS=window.PUEBLOS||[];
 const pname=id=>{const x=PUEBLOS.find(q=>q.id===id);return x?(x.name_short||x.name):id};
 const ALLARM=M.armaduras.map(a=>a.id), ALLARMA=M.armas.map(a=>a.id), ALLMONT=M.monturas.map(m=>m.id);
-/* sel: 'dail' (pueblo) | 'm-koban' (moneda) | 'n-<nacion>' (nación) */
+/* sel: 'm-koban' (moneda) | 'n-<nacion>' (nación) */
 function ctx(sel){
   sel=sel||'';
   if(sel.startsWith('m-')&&C[sel.slice(2)]){const c=C[sel.slice(2)];return {mode:'m',key:sel.slice(2),own:c,arm:ALLARM,arma:ALLARMA,mids:ALLMONT,label:c.pl,head:`Precios en <strong>${esc(c.pl)}</strong> (${esc(c.pueblo)}; 1 = ${fmt(c.v)} siclos). Se muestra todo el catálogo.`};}
   if(sel.startsWith('n-')&&M.naciones[sel.slice(2)]){const id=sel.slice(2),d=M.naciones[id],c=C[d.m];
     const info=window.monedaRows(id).map(r=>`<li><strong>${esc(r[0])}:</strong> ${esc(r[1])}</li>`).join('');
     return {mode:'n',key:id,own:c,arm:ALLARM,arma:ALLARMA,mids:ALLMONT,label:sh(id),head:`Precios en la moneda local de <strong>${esc(NID[id]?NID[id].name:id)}</strong>: ${esc(c.n)}. Se muestra todo el catálogo.<ul class="muted" style="margin:.3rem 0 0 1.1rem">${info}</ul>`};}
-  const pid=M.pueblos.some(p=>p.p===sel)?sel:'dail',P=M.pueblos.find(x=>x.p===pid),c=C[P.m];
-  return {mode:'p',key:pid,own:c,arm:P.arm,arma:P.arma,mids:(M.mpueblos||{})[pid]||[],label:pname(pid),head:`Moneda propia de ${esc(pname(pid))}: <strong>${esc(c.n)}</strong> (1 = ${fmt(c.v)} siclos).`};}
+  const c=C.siclo;return {mode:'m',key:'siclo',own:c,arm:ALLARM,arma:ALLARMA,mids:ALLMONT,label:c.pl,head:`Precios en <strong>${esc(c.pl)}</strong> (${esc(c.pueblo)}; 1 = ${fmt(c.v)} siclos). Se muestra todo el catálogo.`};}
 const optsFor=X=>X.mode==='m'?[...M.monedas].sort((a,b)=>a.v-b.v).map(c=>`<option value="m-${c.id}"${c.id===X.key?' selected':''}>${esc(c.pl)} · ${esc(c.pueblo)}</option>`).join('')
  :X.mode==='n'?[...NATS].sort((a,b)=>a.name.localeCompare(b.name,'es')).map(n=>`<option value="n-${n.id}"${n.id===X.key?' selected':''}>${esc(n.name)}</option>`).join('')
- :M.pueblos.map(p=>`<option value="${p.p}"${p.p===X.key?' selected':''}>${esc(pname(p.p))}</option>`).join('');
+ :'';
 function convertidor(){const ord=[...M.monedas].sort((a,b)=>a.v-b.v);
   const op=sel=>ord.map(c=>`<option value="${c.id}"${c.id===sel?' selected':''}>${esc(c.pl)} · ${esc(c.pueblo)}</option>`).join('');
   return `<h2>Conversor de moneda</h2><div class="pj-fix" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end"><label>Cantidad<input id="cv-q" type="number" min="0" step="any" value="10" style="width:100%;padding:.4rem;font:inherit"></label>
@@ -92,15 +93,15 @@ function viewEquipo(sel){
   return `<p class="eyebrow">Jugar con Daggerheart</p><h1>Equipo y monedas</h1><p class="lead prose">${esc(GOLD)}</p>
 ${convertidor()}
 <h2>Tabla de precios</h2>
-<div class="pj-fix"><label>Ver por<select id="eq-m"><option value="p"${X.mode==='p'?' selected':''}>Pueblo</option><option value="m"${X.mode==='m'?' selected':''}>Moneda</option><option value="n"${X.mode==='n'?' selected':''}>Nación</option></select></label>
-<label>${X.mode==='m'?'Moneda':X.mode==='n'?'Nación':'Pueblo'}<select id="eq-p">${optsFor(X)}</select></label>
+<div class="pj-fix"><label>Ver por<select id="eq-m"><option value="m"${X.mode==='m'?' selected':''}>Moneda</option><option value="n"${X.mode==='n'?' selected':''}>Nación</option></select></label>
+<label>${X.mode==='n'?'Nación':'Moneda'}<select id="eq-p">${optsFor(X)}</select></label>
 <label>Tier<select id="eq-t">${M.tiers.map(t=>`<option value="${t.t}">Tier ${t.t} · ${esc(t.lv)}</option>`).join('')}</select></label></div>
 <div>${X.head}</div>
 <div id="eq-out"></div>${tablaGeneral(X)}${tablaTransporte(X)}${tablaMonedas()}${reglas()}
 <style>table.eq{border-collapse:collapse;width:100%;font-size:.88rem;margin:.4rem 0 1rem}table.eq th,table.eq td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;vertical-align:top}table.eq th{background:rgba(165,139,255,.15)}table.eq td.num{text-align:right;white-space:nowrap}</style>`;}
 viewEquipo.after=sel=>{
   const X=ctx(sel),out=$('#eq-out');
-  $('#eq-m').onchange=e=>{const m=e.target.value;location.hash='#/equipo/'+(m==='m'?'m-siclo':m==='n'?'n-'+(NATS[0]?NATS[0].id:''):'dail')};
+  $('#eq-m').onchange=e=>{const m=e.target.value;location.hash='#/equipo/'+(m==='n'?'n-'+(NATS[0]?NATS[0].id:''):'m-siclo')};
   $('#eq-p').onchange=e=>{location.hash='#/equipo/'+e.target.value};
   const draw=()=>{out.innerHTML=tablaEquipo(X,$('#eq-t').value)};$('#eq-t').onchange=draw;draw();
   const ord=[...M.monedas].sort((a,b)=>a.v-b.v);
