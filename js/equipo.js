@@ -76,16 +76,17 @@ const ALLARM=M.armaduras.map(a=>a.id), ALLARMA=M.armas.map(a=>a.id), ALLMONT=M.m
 /* sel: 'm-koban' (moneda) | 'n-<nacion>' (nación) */
 function ctx(sel){
   sel=sel||'';
-  if(sel.startsWith('m-')&&C[sel.slice(2)]){const c=C[sel.slice(2)];return {mode:'m',key:sel.slice(2),own:c,arm:ALLARM,arma:ALLARMA,mids:ALLMONT,label:c.pl,head:`Precios en <strong>${esc(c.pl)}</strong> (${esc(c.pueblo)}; 1 = ${fmt(c.v)} siclos). Se muestra todo el catálogo.`};}
+  if(sel.startsWith('m-')&&C[sel.slice(2)]){const c=C[sel.slice(2)];return {mode:'m',key:sel.slice(2),own:c,arm:ALLARM,arma:ALLARMA,mids:ALLMONT,label:c.pl,head:`Precios en <strong>${esc(c.pl)}</strong> (${esc(c.base?'variante del '+C[c.base].n.toLowerCase()+' acuñada en '+sh(c.estado):c.pueblo)}; 1 = ${fmt(c.v)} siclos). Se muestra todo el catálogo.`};}
   if(sel.startsWith('n-')&&M.naciones[sel.slice(2)]){const id=sel.slice(2),d=M.naciones[id],c=C[d.m];
     const info=window.monedaRows(id).map(r=>`<li><strong>${esc(r[0])}:</strong> ${esc(r[1])}</li>`).join('');
     return {mode:'n',key:id,own:c,arm:ALLARM,arma:ALLARMA,mids:ALLMONT,label:sh(id),head:`Precios en la moneda local de <strong>${esc(NID[id]?NID[id].name:id)}</strong>: ${esc(c.n)}. Se muestra todo el catálogo.<ul class="muted" style="margin:.3rem 0 0 1.1rem">${info}</ul>`};}
   const c=C.siclo;return {mode:'m',key:'siclo',own:c,arm:ALLARM,arma:ALLARMA,mids:ALLMONT,label:c.pl,head:`Precios en <strong>${esc(c.pl)}</strong> (${esc(c.pueblo)}; 1 = ${fmt(c.v)} siclos). Se muestra todo el catálogo.`};}
-const optsFor=X=>X.mode==='m'?[...BASE].sort((a,b)=>a.v-b.v).map(c=>`<option value="m-${c.id}"${c.id===X.key?' selected':''}>${esc(c.pl)} · ${esc(c.pueblo)}</option>`).join('')
+const optsFor=X=>X.mode==='m'?(()=>{const o=c=>`<option value="m-${c.id}"${c.id===X.key?' selected':''}>${esc(c.pl)} · ${esc(c.base?'variante '+C[c.base].n.toLowerCase()+' de '+sh(c.estado):c.pueblo)}</option>`;return [...BASE].sort((a,b)=>a.v-b.v).map(o).join('')+`<optgroup label="Variantes por estado">${[...VARS].sort((a,b)=>a.v-b.v||a.n.localeCompare(b.n,'es')).map(o).join('')}</optgroup>`})()
  :X.mode==='n'?[...NATS].sort((a,b)=>a.name.localeCompare(b.name,'es')).map(n=>`<option value="n-${n.id}"${n.id===X.key?' selected':''}>${esc(n.name)}</option>`).join('')
  :'';
 function convertidor(){const ord=[...BASE].sort((a,b)=>a.v-b.v);
-  const op=sel=>ord.map(c=>`<option value="${c.id}"${c.id===sel?' selected':''}>${esc(c.pl)} · ${esc(c.pueblo)}</option>`).join('');
+  const o1=(c,sel)=>`<option value="${c.id}"${c.id===sel?' selected':''}>${esc(c.pl)} · ${esc(c.base?'variante '+C[c.base].n.toLowerCase()+' de '+sh(c.estado):c.pueblo)}</option>`;
+  const op=sel=>ord.map(c=>o1(c,sel)).join('')+`<optgroup label="Variantes por estado">${[...VARS].sort((a,b)=>a.v-b.v||a.n.localeCompare(b.n,'es')).map(c=>o1(c,sel)).join('')}</optgroup>`;
   return `<h2>Conversor de moneda</h2><div class="pj-fix" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end"><label>Cantidad<input id="cv-q" type="number" min="0" step="any" value="10" style="width:100%;padding:.4rem;font:inherit"></label>
 <label>De<select id="cv-a">${op('siclo')}</select></label><button type="button" id="cv-s" class="btn" title="Intercambiar" style="padding:.45rem .9rem;justify-self:start">⇄</button>
 <label>A<select id="cv-b">${op('garra')}</select></label>
@@ -108,13 +109,13 @@ viewEquipo.after=sel=>{
   $('#eq-m').onchange=e=>{const m=e.target.value;location.hash='#/equipo/'+(m==='n'?'n-'+(NATS[0]?NATS[0].id:''):'m-siclo')};
   $('#eq-p').onchange=e=>{location.hash='#/equipo/'+e.target.value};
   const draw=()=>{out.innerHTML=tablaEquipo(X,$('#eq-t').value)};$('#eq-t').onchange=draw;draw();
-  const ord=[...BASE].sort((a,b)=>a.v-b.v);
+  const ord=[...M.monedas].sort((a,b)=>a.v-b.v||a.n.localeCompare(b.n,'es'));
   const cv=()=>{const q=parseFloat($('#cv-q').value)||0,a=C[$('#cv-a').value],b=C[$('#cv-b').value],k=$('#cv-c').value;
     const r=q*a.v/b.v,sic=q*a.v;
     $('#cv-o').textContent=`${fmt(q)} ${coinName(a,q)} equivalen a ${fmt(r)} ${coinName(b,r)}.`;
     const rg={n:[.02,.05],e:[.05,.10]}[k];
     $('#cv-d').textContent=rg?`Con comisión del ${Math.round(rg[0]*100)} al ${Math.round(rg[1]*100)} %: recibes entre ${fmt(r*(1-rg[1]))} y ${fmt(r*(1-rg[0]))} ${coinName(b,r)}.`:'Conversión teórica, sin comisión.';
-    $('#cv-t').innerHTML=ord.map(c=>`<tr><td><strong>${esc(c.pl)}</strong></td><td>${esc(c.pueblo)}</td><td class="num">${fmt(sic/c.v)}</td></tr>`).join('')};
+    $('#cv-t').innerHTML=ord.map(c=>`<tr><td><strong>${esc(c.pl)}</strong></td><td>${esc(c.base?'variante '+C[c.base].n.toLowerCase()+' de '+sh(c.estado):c.pueblo)}</td><td class="num">${fmt(sic/c.v)}</td></tr>`).join('')};
   ['#cv-q','#cv-a','#cv-b','#cv-c'].forEach(x=>{$(x).oninput=cv;$(x).onchange=cv});
   $('#cv-s').onclick=()=>{const a=$('#cv-a'),b=$('#cv-b'),t=a.value;a.value=b.value;b.value=t;cv()};cv();
   const ps=()=>{const own=X.own,r=M.pasajes[+$('#ps-t').value],d=parseFloat($('#ps-d').value)||0,n=Math.max(1,parseInt($('#ps-n').value)||1),k=M.peligro[+$('#ps-p').value][1];
