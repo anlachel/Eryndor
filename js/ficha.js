@@ -1,0 +1,242 @@
+/* Prototipo de creación de ficha — Eryndor × Daggerheart. Datos solo en el navegador (localStorage). */
+(function(){
+'use strict';
+const PJ=window.PJ, N=window.NACIONES, CR=window.CREDOS;
+const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘`´]/g,"'");
+/* dioses: los 30 menores + los 3 primigenios (mismo id que usa la sección de Religión) */
+const G=[...window.GODS,...((window.RELIGION||{}).primigenios||[]).map(p=>({id:norm(p.name),name:p.name,pantheon:p.domain,domain:'Primigenio · '+p.domain}))];
+let CARTAS=[], cardById={};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=(s,r=document)=>r.querySelector(s);
+const KEY='eryndor_ficha_v1';
+const CLASES=Object.keys(PJ.clases);
+const DOMES={Arcana:'Arcana',Blade:'Hoja',Bone:'Hueso',Codex:'Códice',Grace:'Gracia',Midnight:'Medianoche',Sage:'Sabiduría',Splendor:'Esplendor',Valor:'Valor'};
+const VALORES=[2,1,1,0,0,-1];
+const fmt=n=>n>0?'+'+n:String(n);
+const NID=Object.fromEntries(N.map(n=>[n.id,n]));
+
+let S=nuevo(), paso=0, msg='', aviso='';
+
+function nuevo(){return {paso:0,nombre:'',nacion:'',dios:'',asc:'',com:'',clase:'',sub:'',rasgos:[null,null,null,null,null,null],
+  arma:'',arma2:'',armadura:'',exp:['',''],nivel:1,cartas:[],equipo:[],vault:[],estres:0,descanso:false,creada:false}}
+function load(){try{const j=localStorage.getItem(KEY);return j?JSON.parse(j):null}catch(e){return null}}
+function save(){S.paso=paso;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+const K=()=>S.clase?PJ.clases[S.clase]:null;
+const doms=()=>K()?K().dom:[];
+const cartasClase=()=>CARTAS.filter(c=>doms().includes(c.domain_en));
+const credoNacion=()=>{const out=[];(CR[S.nacion]||[]).forEach(([e,gs])=>gs.forEach(g=>{if(!out.includes(g))out.push(g)}));return out};
+const armorSel=()=>S.armadura?PJ.armaduras[S.armadura]:null;
+function stats(){
+  const k=K(),a=armorSel(); if(!k) return null;
+  let eva=k.eva+(a?a[5]:0), pg=k.pg, est=6;
+  if(S.asc==='Humano') est++; if(S.asc==='Gigante') pg++; if(S.asc==='Simiah') eva++;
+  return {eva,pg,est,esp:2,score:a?a[3]:0,menor:a?a[1]+S.nivel:null,mayor:a?a[2]+S.nivel:null,comp:1};
+}
+const totalCartas=()=>S.nivel+1; // 2 al empezar y 1 más por nivel
+const activas=()=>S.equipo.map(i=>cardById[i]);
+
+/* ---------- reglas ---------- */
+function puedeElegir(c){
+  if(!doms().includes(c.domain_en)) return 'No es de los dominios de tu clase.';
+  if(c.nivel>S.nivel) return 'Requiere nivel '+c.nivel+'.';
+  if(S.cartas.includes(c.id)) return 'Ya la tienes.';
+  if(S.cartas.length>=totalCartas()) return 'Ya has elegido todas las cartas que te corresponden ('+totalCartas()+').';
+  return '';
+}
+function elegir(id){
+  const c=cardById[id], e=puedeElegir(c); if(e){msg=e;return}
+  S.cartas.push(id);
+  if(S.equipo.length<5) S.equipo.push(id); else S.vault.push(id);
+  msg='';
+}
+function quitar(id){
+  if(S.creada){return}
+  S.cartas=S.cartas.filter(x=>x!==id);S.equipo=S.equipo.filter(x=>x!==id);S.vault=S.vault.filter(x=>x!==id);
+}
+function aEquipo(id,sale){
+  const c=cardById[id]; const libre=(stats().est)-S.estres;
+  const coste=S.descanso?0:c.coste_recuperacion;
+  if(S.equipo.length>=5 && !sale){msg='Tu equipo está lleno (5). Elige qué carta pasa al vault a cambio.';S.pend=id;return}
+  if(coste>libre){msg='No tienes Estrés libre suficiente: pasar «'+c.nombre+'» al equipo cuesta '+coste+' y te quedan '+libre+'.';return}
+  S.estres+=coste;
+  S.vault=S.vault.filter(x=>x!==id);
+  if(sale){S.equipo=S.equipo.filter(x=>x!==sale);S.vault.push(sale)}
+  S.equipo.push(id); S.pend=null;
+  msg=coste?('Pasas «'+c.nombre+'» al equipo y marcas '+coste+' Estrés.'):('Pasas «'+c.nombre+'» al equipo sin coste ('+(S.descanso?'tiempo de descanso':'su Coste de Recuperación es 0')+').');
+}
+function aVault(id){S.equipo=S.equipo.filter(x=>x!==id);S.vault.push(id);msg='«'+cardById[id].nombre+'» pasa al vault.'}
+
+/* ---------- vistas ---------- */
+const PASOS=['Identidad','Clase','Rasgos y equipo','Cartas','Ficha'];
+function cabecera(){
+  return `<div class="steps">${PASOS.map((p,i)=>`<button class="st ${i===paso?'on':''} ${i<paso?'done':''}" data-go="${i}" ${(i>0&&!okPaso(i-1))?'disabled':''}><b>${i+1}</b> ${p}</button>`).join('')}</div>`;
+}
+function okPaso(i){
+  if(S.creada) return true;
+  if(i===0) return S.nombre.trim()&&S.nacion&&S.dios&&S.asc&&S.com;
+  if(i===1) return S.clase&&S.sub;
+  if(i===2) return S.rasgos.every(v=>v!==null)&&[...S.rasgos].sort().join()===[...VALORES].sort().join()&&S.arma&&S.armadura;
+  if(i===3) return S.cartas.length===totalCartas();
+  return true;
+}
+const opt=(v,t,sel)=>`<option value="${esc(v)}" ${sel?'selected':''}>${esc(t)}</option>`;
+
+function vIdentidad(){
+  const conts=[...new Set(N.map(n=>n.cont))];
+  const sug=credoNacion(), g=Object.fromEntries(G.map(x=>[x.id,x]));
+  const nac=S.nacion&&NID[S.nacion];
+  return `<h2>Quién eres</h2>
+<div class="grid2">
+<label>Nombre del personaje<input id="f-nombre" value="${esc(S.nombre)}" placeholder="Nombre"></label>
+<label>Nación de Eryndor<select id="f-nacion"><option value="">— elige —</option>${conts.map(c=>`<optgroup label="${esc(c)}">${N.filter(n=>n.cont===c).sort((a,b)=>a.name.localeCompare(b.name,'es')).map(n=>opt(n.id,n.name,n.id===S.nacion)).join('')}</optgroup>`).join('')}</select></label>
+<label>Religión <small>(cualquier dios; ★ = credo de tu nación)</small><select id="f-dios"><option value="">— elige —</option>
+${sug.length?`<optgroup label="★ Credo de tu nación">${sug.map(id=>g[id]?opt(id,'★ '+g[id].name+' — '+g[id].domain,id===S.dios):'').join('')}</optgroup>`:''}
+<optgroup label="Todos los dioses">${G.slice().sort((a,b)=>a.name.localeCompare(b.name,'es')).map(x=>opt(x.id,x.name+' — '+x.domain+' ('+x.pantheon+')',x.id===S.dios)).join('')}</optgroup></select></label>
+<label>Ascendencia <small>(libre, no depende de la nación)</small><select id="f-asc"><option value="">— elige —</option>${Object.keys(PJ.asc).map(k=>opt(k,PJ.asc[k][0],k===S.asc)).join('')}</select></label>
+<label>Comunidad<select id="f-com"><option value="">— elige —</option>${Object.keys(PJ.comunidades).map(k=>opt(k,PJ.comunidades[k][0]+' ('+k+')',k===S.com)).join('')}</select></label>
+</div>
+${nac?`<p class="muted">${esc(nac.name)} · ${esc(nac.loc)}</p>`:''}
+${S.asc?`<div class="box"><h3>${esc(PJ.asc[S.asc][0])}</h3>${PJ.asc[S.asc][1].map(f=>`<p><b>${esc(f[0])}.</b> ${esc(f[1])}</p>`).join('')}</div>`:''}
+${S.com?`<div class="box"><h3>${esc(PJ.comunidades[S.com][0])}</h3><p class="muted">${esc(PJ.comunidades[S.com][1])}</p><p><b>${esc(PJ.comunidades[S.com][2])}.</b> ${esc(PJ.comunidades[S.com][3])}</p></div>`:''}`;
+}
+function vClase(){
+  return `<h2>Tu clase</h2><p class="muted">Los dominios (y por tanto tus cartas) los fija la clase: tú eliges clase y subclase.</p>
+<div class="clases">${CLASES.map(c=>{const k=PJ.clases[c];return `<button class="cl ${S.clase===c?'on':''}" data-clase="${c}"><b>${c}</b><small>${k.en}</small><span>${k.dom.map(d=>DOMES[d]).join(' · ')}</span><em>Evasión ${k.eva} · PG ${k.pg}</em></button>`}).join('')}</div>
+${K()?`<h2>Subclase</h2><div class="grid2">${K().sub.map(s=>`<button class="cl sub ${S.sub===s[0]?'on':''}" data-sub="${esc(s[0])}"><b>${esc(PJ.subes[s[0]]||s[0])}</b><small>${esc(s[0])}${s[1]?' · lanza con '+esc(s[1]):''}</small><span>${esc(s[2])}</span>${s[3].map(f=>`<p><u>${esc(f[0])}.</u> ${esc(f[1])}</p>`).join('')}</button>`).join('')}</div>
+<div class="box"><h3>Esperanza de clase: ${esc(K().esp[0])}</h3><p>${esc(K().esp[1])}</p>${K().rc.map(f=>`<p><b>${esc(f[0])}.</b> ${esc(f[1])}</p>`).join('')}</div>`:''}`;
+}
+function vRasgos(){
+  const k=K(), sug=k.sug;
+  const armas=Object.keys(PJ.armas), arms=Object.keys(PJ.armaduras);
+  if(!S.arma&&!S.armadura&&sug){S.arma=sug.p;S.arma2=sug.s||'';S.armadura=sug.a}
+  const usados=S.rasgos.filter(v=>v!==null);
+  const resto=[...VALORES];usados.forEach(v=>{const i=resto.indexOf(v);if(i>=0)resto.splice(i,1)});
+  const dup=[...S.rasgos].sort().join()!==[...VALORES].sort().join()&&!S.rasgos.includes(null);
+  const A=armorSel(), s=stats();
+  const wDesc=id=>{const w=PJ.armas[id];return w?`${w[0]} — ${w[1]}, ${w[2]}, ${w[3]}${w[4]==='2'?' (2 manos)':''}`:''};
+  return `<h2>Rasgos</h2><p class="muted">Reparte +2, +1, +1, 0, 0 y −1, uno por rasgo. Sugerencia de tu clase: <button class="lnk" id="r-sug">usar la sugerida</button></p>
+<div class="traits">${PJ.rasgos.map((r,i)=>`<div class="tr"><label>${r}<select data-r="${i}"><option value="">—</option>${[2,1,0,-1].map(v=>opt(v,fmt(v),S.rasgos[i]===v)).join('')}</select></label><small>${PJ.verbos[i].join(' · ')}</small></div>`).join('')}</div>
+<p class="${dup?'err':'muted'}">Te quedan por asignar: ${resto.length?resto.map(fmt).join(', '):'ninguno'}${dup?' — hay valores repetidos de más':''}</p>
+<h2>Equipo inicial</h2><div class="grid2">
+<label>Arma principal<select id="f-arma">${armas.map(a=>opt(a,wDesc(a),a===S.arma)).join('')}</select></label>
+<label>Arma secundaria<select id="f-arma2"><option value="">— ninguna —</option>${armas.map(a=>opt(a,wDesc(a),a===S.arma2)).join('')}</select></label>
+<label>Armadura<select id="f-armadura">${arms.map(a=>opt(a,PJ.armaduras[a][0]+' — umbrales '+PJ.armaduras[a][1]+'/'+PJ.armaduras[a][2]+', armadura '+PJ.armaduras[a][3],a===S.armadura)).join('')}</select></label>
+</div>
+<h3>Experiencias</h3><div class="grid2"><label>Experiencia 1 (+2)<input data-e="0" value="${esc(S.exp[0])}" placeholder="p. ej. Marinero del Mar de Kohna"></label><label>Experiencia 2 (+2)<input data-e="1" value="${esc(S.exp[1])}" placeholder="p. ej. Siempre listo para la pelea"></label></div>
+${s?`<div class="box stats">Evasión <b>${s.eva}</b> · Puntos de Golpe <b>${s.pg}</b> · Estrés <b>${s.est}</b> · Esperanza <b>2</b> · Armadura <b>${s.score}</b> · Umbrales <b>${s.menor}/${s.mayor}</b></div>`:''}`;
+}
+function tarjeta(c,acc,cls){
+  return `<article class="card ${cls||''}"><header><b>${esc(c.nombre)}</b><small>${esc(c.name_en)}</small></header>
+<div class="meta">Nivel ${c.nivel} · ${esc(c.dominio)} · ${esc(c.tipo)} · Coste de Recuperación ${c.coste_recuperacion}</div>
+<p>${esc(c.texto)}</p>${acc||''}</article>`;
+}
+function vCartas(){
+  const tot=totalCartas(), n=S.cartas.length;
+  const disp=cartasClase().filter(c=>c.nivel<=S.nivel).sort((a,b)=>a.nivel-b.nivel);
+  const bloq=cartasClase().filter(c=>c.nivel>S.nivel);
+  return `<h2>Cartas de dominio</h2>
+<div class="box"><p>Nivel <b>${S.nivel}</b>: te corresponden <b>${tot}</b> cartas (2 al empezar y 1 por cada nivel) de los dominios <b>${doms().map(d=>DOMES[d]).join(' y ')}</b>, de nivel ${S.nivel} o inferior. Llevas <b>${n}/${tot}</b>.</p>
+<p class="muted">Equipo: máximo 5 cartas activas; el resto va al vault.</p></div>
+${msg?`<p class="aviso">${esc(msg)}</p>`:''}
+${S.cartas.length?`<h3>Tus cartas (${n})</h3><div class="cards">${S.cartas.map(id=>{const c=cardById[id];return tarjeta(c,`<footer><span class="tag ${S.equipo.includes(id)?'eq':'vt'}">${S.equipo.includes(id)?'Equipo':'Vault'}</span><button class="btn s" data-quitar="${id}">Quitar</button></footer>`)}).join('')}</div>`:''}
+${n<tot?`<h3>Disponibles</h3><div class="cards">${disp.filter(c=>!S.cartas.includes(c.id)).map(c=>tarjeta(c,`<footer><button class="btn" data-elegir="${c.id}">Elegir</button></footer>`)).join('')}</div>`:''}
+${bloq.length?`<details><summary>Bloqueadas por nivel (${bloq.length})</summary><div class="cards">${bloq.map(c=>tarjeta(c,`<footer><span class="tag lock">Requiere nivel ${c.nivel}</span></footer>`,'lock')).join('')}</div></details>`:''}`;
+}
+function vFicha(){
+  const k=K(),s=stats(),sub=k.sub.find(x=>x[0]===S.sub),A=armorSel();
+  const nac=NID[S.nacion],dios=G.find(g=>g.id===S.dios);
+  const libre=s.est-S.estres, tr=S.rasgos;
+  const w1=PJ.armas[S.arma],w2=S.arma2?PJ.armas[S.arma2]:null;
+  const marks=(n,t,cls)=>Array.from({length:t},(_,i)=>`<i class="pip ${i<n?'on':''} ${cls}"></i>`).join('');
+  return `<div class="hoja">
+<div class="hh"><div><h2 style="margin:0">${esc(S.nombre)}</h2><p class="muted">${esc(PJ.asc[S.asc][0])} · ${esc(PJ.comunidades[S.com][0])} · ${esc(nac.name)} · ${dios?esc(dios.name)+' ('+esc(dios.domain)+')':''}</p>
+<p><b>${esc(S.clase)}</b> — ${esc(PJ.subes[S.sub]||S.sub)} · Nivel <b>${S.nivel}</b></p></div>
+<div class="btns"><button class="btn" id="b-subir" ${S.nivel>=10?'disabled':''}>▲ Subir de nivel</button> <button class="btn s" id="b-nuevo">Nuevo personaje</button></div></div>
+<div class="traits">${PJ.rasgos.map((r,i)=>`<div class="tr"><label>${r}</label><b>${fmt(tr[i])}</b><small>${PJ.verbos[i].join(' · ')}</small></div>`).join('')}</div>
+<div class="box stats">Evasión <b>${s.eva}</b> · Armadura <b>${s.score}</b> · Umbrales <b>${s.menor}/${s.mayor}</b> · Competencia <b>${s.comp}</b></div>
+<div class="grid3"><div class="box"><b>Puntos de Golpe</b><div>${marks(0,s.pg,'')}</div></div>
+<div class="box"><b>Estrés (${S.estres}/${s.est})</b><div>${marks(S.estres,s.est,'st')}</div><p><button class="btn s" id="e-mas" ${libre<=0?'disabled':''}>+1</button> <button class="btn s" id="e-menos" ${S.estres<=0?'disabled':''}>−1</button></p></div>
+<div class="box"><b>Esperanza</b><div>${marks(2,6,'hp')}</div></div></div>
+<div class="grid2"><div class="box"><h3>Armas</h3><p>${esc(w1[0])} — ${esc(w1[1])}, ${esc(w1[2])}, ${esc(w1[3])}</p>${w2?`<p>${esc(w2[0])} — ${esc(w2[1])}, ${esc(w2[2])}, ${esc(w2[3])}</p>`:''}<p>${esc(A[0])}${A[4]?' — '+esc(A[4]):''}</p></div>
+<div class="box"><h3>Experiencias</h3><p>${S.exp.filter(Boolean).map(e=>esc(e)+' +2').join('<br>')||'<span class="muted">—</span>'}</p></div></div>
+<div class="box"><h3>Características de subclase y clase</h3>${sub[3].map(f=>`<p><b>${esc(f[0])}.</b> ${esc(f[1])}</p>`).join('')}<p><b>${esc(k.esp[0])}.</b> ${esc(k.esp[1])}</p>${k.rc.map(f=>`<p><b>${esc(f[0])}.</b> ${esc(f[1])}</p>`).join('')}</div>
+<h2>Cartas</h2>
+<p class="muted">Pasar una carta del vault al equipo cuesta Estrés igual a su Coste de Recuperación, salvo en tiempo de descanso. <label class="chk"><input type="checkbox" id="c-desc" ${S.descanso?'checked':''}> Estoy en tiempo de descanso (sin coste)</label></p>
+${msg?`<p class="aviso">${esc(msg)}</p>`:''}
+${S.cartas.length<totalCartas()?`<p class="aviso">Tienes que elegir ${totalCartas()-S.cartas.length} carta(s) nueva(s) de nivel ${S.nivel} o inferior. <button class="btn" data-go="3">Elegir carta</button></p>`:''}
+<h3>Equipo (${S.equipo.length}/5)</h3><div class="cards">${S.equipo.map(id=>tarjeta(cardById[id],`<footer><button class="btn s" data-vault="${id}">Pasar al vault</button></footer>`)).join('')||'<p class="muted">Vacío</p>'}</div>
+<h3>Vault (${S.vault.length})</h3><div class="cards">${S.vault.map(id=>{const c=cardById[id];const coste=S.descanso?0:c.coste_recuperacion;
+  const pend=S.pend===id;
+  return tarjeta(c,`<footer>${pend?`<span class="muted">¿Cuál sale del equipo?</span> ${S.equipo.map(e=>`<button class="btn s" data-swap="${id}|${e}">${esc(cardById[e].nombre)}</button>`).join(' ')}`:`<button class="btn s" data-equipo="${id}">Pasar al equipo (${coste?'−'+coste+' Estrés':'gratis'})</button>`}</footer>`)}).join('')||'<p class="muted">Vacío</p>'}</div>
+</div>`;
+}
+
+/* ---------- render ---------- */
+function render(){
+  const root=$('#fch-app'); let body;
+  if(paso===0)body=vIdentidad();else if(paso===1)body=vClase();else if(paso===2)body=K()?vRasgos():vClase();
+  else if(paso===3)body=K()?vCartas():vClase();else body=(K()&&S.sub&&S.cartas.length)?vFicha():vCartas();
+  const sig=(paso<4&&!S.creada)?`<div class="nav"><button class="btn s" id="b-ant" ${paso===0?'disabled':''}>← Atrás</button><button class="btn" id="b-sig" ${okPaso(paso)?'':'disabled'}>${paso===3?'Crear ficha →':'Siguiente →'}</button></div>`:'';
+  let ban='';
+  if(aviso==='tomado'&&paso===0) ban='<p class="aviso">Datos tomados del personaje sorteado: revisa cada paso y ponle nombre.</p>';
+  if(aviso==='sorteo') ban='<p class="aviso">Tienes una ficha en curso. ¿Qué hacemos con el personaje sorteado? <button class="btn" id="b-usar-sorteo">Empezar con el sorteado (descarta la ficha actual)</button> <button class="btn s" id="b-seguir">Seguir con mi ficha</button></p>';
+  root.innerHTML=ban+cabecera()+body+sig; if(aviso!=='sorteo') save();
+  enlazar();
+}
+function enlazar(){
+  const root=$('#fch-app');
+  root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{paso=+b.dataset.go;msg='';render();window.scrollTo(0,0)});
+  const us=$('#b-usar-sorteo'); if(us)us.onclick=()=>{S=window._fichaNueva;window._fichaNueva=null;paso=0;aviso='tomado';render()};
+  const sg=$('#b-seguir'); if(sg)sg.onclick=()=>{window._fichaNueva=null;aviso='';render()};
+  const sig=$('#b-sig'); if(sig)sig.onclick=()=>{if(paso===3)S.creada=true;paso++;msg='';render();window.scrollTo(0,0)};
+  const ant=$('#b-ant'); if(ant)ant.onclick=()=>{paso--;msg='';render()};
+  const v=(id,f)=>{const e=$(id);if(e)e.onchange=e.oninput=()=>{f(e.value);if(e.tagName==='SELECT'||e.id==='')render()}};
+  const nom=$('#f-nombre'); if(nom)nom.oninput=()=>{S.nombre=nom.value;save();const b=$('#b-sig');if(b)b.disabled=!okPaso(0)};
+  [['#f-nacion','nacion'],['#f-dios','dios'],['#f-asc','asc'],['#f-com','com']].forEach(([id,k])=>{const e=$(id);if(e)e.onchange=()=>{S[k]=e.value;if(k==='nacion'&&!S.dios){const c=credoNacion()[0];if(c)S.dios=c}render()}});
+  root.querySelectorAll('[data-clase]').forEach(b=>b.onclick=()=>{if(S.clase!==b.dataset.clase){S.clase=b.dataset.clase;S.sub='';S.cartas=[];S.equipo=[];S.vault=[];S.arma=S.arma2=S.armadura='';S.rasgos=[null,null,null,null,null,null]}render()});
+  root.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{S.sub=b.dataset.sub;render()});
+  root.querySelectorAll('[data-r]').forEach(e=>e.onchange=()=>{S.rasgos[+e.dataset.r]=e.value===''?null:+e.value;render()});
+  const rs=$('#r-sug'); if(rs)rs.onclick=()=>{S.rasgos=[...K().sug.r];render()};
+  [['#f-arma','arma'],['#f-arma2','arma2'],['#f-armadura','armadura']].forEach(([id,k])=>{const e=$(id);if(e)e.onchange=()=>{S[k]=e.value;render()}});
+  root.querySelectorAll('[data-e]').forEach(e=>e.oninput=()=>{S.exp[+e.dataset.e]=e.value;save()});
+  root.querySelectorAll('[data-elegir]').forEach(b=>b.onclick=()=>{elegir(b.dataset.elegir);render()});
+  root.querySelectorAll('[data-quitar]').forEach(b=>b.onclick=()=>{quitar(b.dataset.quitar);render()});
+  root.querySelectorAll('[data-vault]').forEach(b=>b.onclick=()=>{aVault(b.dataset.vault);render()});
+  root.querySelectorAll('[data-equipo]').forEach(b=>b.onclick=()=>{aEquipo(b.dataset.equipo);render()});
+  root.querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>{const[a,s]=b.dataset.swap.split('|');aEquipo(a,s);render()});
+  const cd=$('#c-desc'); if(cd)cd.onchange=()=>{S.descanso=cd.checked;render()};
+  const em=$('#e-mas'); if(em)em.onclick=()=>{S.estres++;render()};
+  const ee=$('#e-menos'); if(ee)ee.onclick=()=>{S.estres--;render()};
+  const su=$('#b-subir'); if(su)su.onclick=()=>{S.nivel++;msg='Has subido al nivel '+S.nivel+': elige 1 carta de dominio nueva (nivel '+S.nivel+' o inferior).';paso=3;S.creada=false;render();window.scrollTo(0,0)};
+  const nu=$('#b-nuevo'); if(nu)nu.onclick=()=>{if(nu.dataset.ok){S=nuevo();paso=0;msg='';aviso='';render()}else{nu.textContent='¿Seguro? Pulsa otra vez';nu.dataset.ok=1}};
+}
+
+/* Datos del personaje sorteado en el generador (#/personaje) */
+function desdeSorteo(x){
+  const k=PJ.clases[x.clase], n=nuevo(); if(!k) return n;
+  n.nacion=x.nat.id; n.asc=x.asc; n.com=x.com&&x.com.id||''; n.clase=x.clase; n.sub=x.sub?x.sub[0]:'';
+  n.dios=x.relId&&G.some(g=>g.id===x.relId)?x.relId:'';
+  n.rasgos=[...k.sug.r]; n.arma=k.sug.p; n.arma2=k.sug.s||''; n.armadura=k.sug.a;
+  (x.cartas||[]).forEach(c=>{const f=CARTAS.find(q=>q.domain_en===c[3]&&norm(q.name_en)===norm(c[0])); if(f&&!n.cartas.includes(f.id)){n.cartas.push(f.id);n.equipo.push(f.id)}});
+  return n;
+}
+window.FICHA={
+  vista:()=>'<p class="eyebrow">Para jugadores</p><h1>Ficha de personaje</h1><div class="fch" id="fch-app"><p class="muted">Cargando…</p></div><p class="muted fch-lic">Cartas de dominio: texto del manual básico de Daggerheart, traducido al español. Daggerheart © Darrington Press LLC; este contenido no está afiliado a Darrington Press.</p>',
+  despues:()=>{
+    fetch('data/cartas_es.json').then(r=>r.json()).then(j=>{
+      CARTAS=j; cardById=Object.fromEntries(CARTAS.map(c=>[c.id,c]));
+      const pre=window._fichaPre; window._fichaPre=null;
+      const guardada=load(); const vacia=!guardada||(!guardada.nombre&&!guardada.clase);
+      if(pre){
+        const nueva=desdeSorteo(pre);
+        if(!vacia){ window._fichaPrevia=guardada; aviso='sorteo'; S=guardada; window._fichaNueva=nueva; paso=guardada.paso||0 }
+        else {S=nueva;paso=0;aviso='tomado'}
+      } else {S=guardada||nuevo();paso=S.paso||0}
+      render();
+    }).catch(()=>{const a=$('#fch-app'); if(a)a.innerHTML='<p class="err">No se han podido cargar las cartas. Recarga la página.</p>'});
+  },
+  desdeSorteo
+};
+window.EXTRA=window.EXTRA||{};window.EXTRA.ficha=window.FICHA.vista;window.EXTRA.ficha.after=window.FICHA.despues;(window.EXTRA.titles=window.EXTRA.titles||{}).ficha='Ficha de personaje';
+})();

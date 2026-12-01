@@ -660,8 +660,9 @@ views.personaje.after=()=>{
 <dt>Clase</dt><dd>${esc(x.clase)}${x.sub?` · ${pjSub(x.sub)}`:''}</dd>
 <dt>Comunidad</dt><dd>${esc(PJ.comunidades[x.com.id][0])} <span class="muted">(${esc(x.com.id)}${x.com.prob==null?'; fijada':'; probabilidad '+pc(x.com.prob)+' según la nación'})</span></dd>
 <dt>Nación</dt><dd><a href="#/naciones/${x.nat.id}">${esc(x.nat.name)}</a> <span class="muted">(${x.fx&&x.fx.nat?(x.rare||!x.share?'fijada':`fijada; ${esc(x.pueblo.name_short||x.pueblo.name)} son el ${x.share} % de su población`):`probabilidad ${pc(x.prob)}${x.rare?', cualquier nación':`; ${esc(x.pueblo.name_short||x.pueblo.name)} son el ${x.share} % de su población`}`})</span></dd>
-<dt>Religión</dt><dd>${x.relId?`<a href="#/religion/${x.relId}">${esc(pjRel(x.rel))}</a>`:esc(pjRel(x.rel))} <span class="muted">(${x.relMayor?'una de las mayoritarias de la nación':'otra religión de Eryndor'})</span></dd></dl></div>`;
-    window._pjLast=x; if(window.PJ&&x.sub) $('#pjsheet').innerHTML=pjSheet(x);
+<dt>Religión</dt><dd>${x.relId?`<a href="#/religion/${x.relId}">${esc(pjRel(x.rel))}</a>`:esc(pjRel(x.rel))} <span class="muted">(${x.relMayor?'una de las mayoritarias de la nación':'otra religión de Eryndor'})</span></dd></dl>
+<p style="margin:.8rem 0 0"><a class="btn" href="#/ficha" id="pjtoficha">🧾 Crear la ficha con este personaje →</a></p></div>`;
+    window._pjLast=x; {const b=$('#pjtoficha'); if(b)b.onclick=()=>{window._fichaPre=x}} if(window.PJ&&x.sub) $('#pjsheet').innerHTML=pjSheet(x);
   };
   const paint=()=>{$('#pjhist').innerHTML=hist.slice(0,8).map(x=>`<li>${esc(txt(x))}</li>`).join('')||'<li>Aún no hay sorteos.</li>'};
   loadCapas(()=>{
@@ -695,7 +696,7 @@ function route(){
   else if(window.EXTRA&&typeof window.EXTRA[a]==='function'){const X=window.EXTRA[a];v=X(b);after=X.after?()=>X.after(b):null}
   else v=notFound();
   main.innerHTML=v; if(after) after();
-  $$('nav a').forEach(x=>x.classList.toggle('on',x.dataset.r===a||(x.dataset.r==='herramientas'&&['personaje','nombres','buscar','cronologia','relaciones','equipo'].includes(a))));
+  $$('nav a').forEach(x=>x.classList.toggle('on',x.dataset.r===a||(x.dataset.r==='herramientas'&&['personaje','ficha','nombres','buscar','cronologia','relaciones','equipo'].includes(a))));
   $('nav').classList.remove('open'); $('.burger').setAttribute('aria-expanded','false');
   window.scrollTo(0,0); if(a==='religion'&&!b&&godBack&&godLast){const el=document.querySelector('.god[data-id="'+godLast+'"]'); if(el) el.scrollIntoView({block:'center'});} godBack=(a==='religion'&&!!b); main.focus({preventScroll:true});
   document.title=(a?(({mundo:'El Mundo',religion:'Religión',pueblos:'Pueblos',naciones:'Naciones',mapa:'Mapa',historia:'Historia',personaje:'Personaje',...((window.EXTRA||{}).titles||{})}[a]||'')+' · '):'')+'La Barrera de Eryndor';

@@ -242,3 +242,27 @@ a.xref:hover{color:var(--gold);text-decoration-style:solid}
 mark{background:#ffd27a;color:#111;border-radius:3px;padding:0 .1em}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.8rem}
 @media print{.gsearch{display:none!important}}
+
+/* ---------- Creación de ficha (#/ficha) ---------- */
+.fch .steps{display:flex;gap:.4rem;flex-wrap:wrap;font-family:var(--sans)}
+.fch .st{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:.4rem .9rem;cursor:pointer;font-size:.85rem}
+.fch .st b{color:var(--gold)}.fch .st.on{border-color:var(--gold);color:var(--gold)}.fch .st:disabled{opacity:.4;cursor:not-allowed}
+.fch label{display:flex;flex-direction:column;gap:.25rem;font:600 .85rem var(--sans);color:var(--muted)}.fch label small{font-weight:400}
+.fch input,.fch select{background:#0f1226;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:.5rem .6rem;font:1rem var(--sans);width:100%}
+.fch .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:.8rem}.fch .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem}
+.fch .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;margin:.8rem 0}.fch .box h3{margin-top:0}
+.fch .clases{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.7rem}
+.fch .cl{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:.7rem .9rem;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:.15rem;font:inherit}
+.fch .cl b{font-size:1.15rem}.fch .cl span{color:var(--barrier);font:.85rem var(--sans)}.fch .cl em{color:var(--muted);font:.8rem var(--sans)}.fch .cl:hover,.fch .cl.on{border-color:var(--gold)}.fch .cl.on{box-shadow:0 0 0 1px var(--gold) inset}.fch .cl.sub p{font-size:.9rem;margin:.3em 0 0}
+.fch .btn.s{background:transparent;color:var(--text)}.fch .btn:disabled{opacity:.4;cursor:not-allowed}
+.fch .lnk{background:none;border:0;color:var(--gold);text-decoration:underline;cursor:pointer;font:inherit}
+.fch .nav{display:flex;justify-content:space-between;margin-top:1.5rem}
+.fch .traits{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem}.fch .tr{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.6rem;text-align:center;display:flex;flex-direction:column;gap:.2rem}.fch .tr b{font-size:1.6rem;color:var(--gold)}
+.fch .stats b{color:var(--gold);font-size:1.15rem}.fch .err{color:#ff8466}.fch .aviso{background:#2a2410;border:1px solid var(--gold);border-radius:10px;padding:.6rem .9rem;font-family:var(--sans);font-size:.9rem}
+.fch .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:.8rem}
+.fch article.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;display:flex;flex-direction:column}.fch article.card header{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline}
+.fch .card .meta{color:var(--barrier);font:.78rem var(--sans);margin:.2rem 0}.fch .card p{font-size:.9rem;flex:1}.fch .card footer{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-top:.4rem}.fch .card.lock{opacity:.5}
+.fch .tag{font:700 .72rem var(--sans);padding:.15rem .5rem;border-radius:999px;border:1px solid var(--line)}.fch .tag.eq{color:#8fe0a0;border-color:#8fe0a0}.fch .tag.vt{color:var(--barrier);border-color:var(--barrier)}.fch .tag.lock{color:var(--muted)}
+.fch .pip{display:inline-block;width:18px;height:18px;border:2px solid var(--line);border-radius:4px;margin:2px}.fch .pip.on{background:#ff8466;border-color:#ff8466}.fch .pip.st.on{background:var(--barrier);border-color:var(--barrier)}.fch .pip.hp.on{background:var(--gold);border-color:var(--gold)}
+.fch .hh{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}.fch .chk{flex-direction:row;align-items:center;display:inline-flex;gap:.4rem;margin-left:.6rem}.fch .chk input{width:auto}
+.fch details{margin:.8rem 0}.fch summary{cursor:pointer;color:var(--gold)}.fch-lic{font-size:.8rem;margin-top:2rem}
