@@ -48,7 +48,7 @@ window.ECON={
 "reino-de-kos": "Comercio, contratos y notarios oficiales de contratos, y el puerto de aguas profundas de la isla de Tholgrum",
 "reino-de-linesi": "Cereal de la sabana y puertos de la gran isla de Gildalath",
 "reino-de-lylran": "Madera de selva y mercancías de la Costa de los Látigos",
-"ducado-de-madolia": "Barcos resistentes y el pasaje señalizado del Puente de Fuego",
+"ducado-de-madolia": "Barcos resistentes y la navegación guiada por el Puente de Fuego (sistema de faros costeros)",
 "reino-de-mathalas": "Ganado de las praderas y productos del glaciar Tudanar",
 "ducado-de-meth-jeli": "Pesca y comercio entre islas y penínsulas",
 "reino-de-milstorm": "Madera costera y defensa contra piratas",
