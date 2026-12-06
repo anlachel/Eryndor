@@ -238,6 +238,24 @@ function aplicarSubida(){
   S.up=null; S.creada=false; paso=3;
   msg='Has subido al nivel '+L+'. Elige tus cartas de dominio nuevas ('+(totalCartas()-S.cartas.length)+').';
 }
+function datosPdf(){
+  const k=K(),s=stats(),sub=k.sub.find(x=>x[0]===S.sub),nac=NID[S.nacion],dios=G.find(g=>g.id===S.dios),a=ancestria();
+  const tr=S.rasgos.map((v,i)=>v+S.bono[i]),w1=PJ.armas[S.arma],w2=w2sel(),A=armorSel();
+  const asig=[];
+  asig.push([a.mixta?'Ascendencia mixta · carta especial':'Ascendencia',a.nombre+(a.mixta?' ('+a.linaje+')':''),a.feats.map(f=>[f[0]+(a.mixta?' ('+f[2]+')':''),f[1]])]);
+  asig.push(['Comunidad',PJ.comunidades[S.com][0],[[PJ.comunidades[S.com][2],PJ.comunidades[S.com][3]]]]);
+  asig.push(['Clase',S.clase+' · '+k.en,[[k.esp[0],k.esp[1]],...k.rc.map(f=>[f[0],f[1]])]]);
+  asig.push(['Subclase · fundamental',PJ.subes[S.sub]||S.sub,sub[3]]);
+  if(S.subCards.includes('S')&&SUBC[S.sub])asig.push(['Subclase · especialización',PJ.subes[S.sub]||S.sub,SUBC[S.sub].S]);
+  if(S.subCards.includes('M')&&SUBC[S.sub])asig.push(['Subclase · maestría',PJ.subes[S.sub]||S.sub,SUBC[S.sub].M]);
+  const carta=id=>{const c=cardById[id];return {nombre:c.nombre,en:c.name_en,dominio:c.dominio,nivel:c.nivel,tipo:c.tipo,coste:c.coste_recuperacion,texto:c.texto,color:(DOM[c.dominio]||['#888'])[0]}};
+  return {nombre:S.nombre||'Personaje',linea:[a.nombre+(a.mixta?' ('+a.linaje+')':''),PJ.comunidades[S.com][0],nac.name,dios?dios.name+' ('+dios.domain+')':''].filter(Boolean).join(' · '),
+    clase:S.clase,sub:PJ.subes[S.sub]||S.sub,nivel:S.nivel,rasgos:PJ.rasgos.map((r,i)=>[r,fmt(tr[i]),PJ.verbos[i].join(' · ')]),
+    stats:{eva:s.eva,score:s.score,menor:s.menor,mayor:s.mayor,comp:s.comp,pg:s.pg,est:s.est,estres:S.estres},
+    armas:[w1,w2].filter(Boolean).map(w=>w[0]+' - '+w[1]+', '+w[2]+', '+w[3]+(w[6]?' ('+w[6]+')':'')),armadura:A[0]+(A[4]?' - '+A[4]:''),
+    exps:S.exp.map((e,i)=>e?e+' +'+(2+(S.expB[i]||0)):'').filter(Boolean),asig,equipo:S.equipo.map(carta),vault:S.vault.map(carta)};
+}
+function cargaJsPdf(cb,err){if(window.jspdf)return cb();const sc=document.createElement('script');sc.src='js/vendor/jspdf.umd.min.js';sc.onload=cb;sc.onerror=err;document.head.appendChild(sc)}
 function vFicha(){
   const k=K(),s=stats(),sub=k.sub.find(x=>x[0]===S.sub),A=armorSel();
   const nac=NID[S.nacion],dios=G.find(g=>g.id===S.dios);
@@ -248,7 +266,7 @@ function vFicha(){
   return `<div class="hoja">
 <div class="hh"><div><h2 style="margin:0">${esc(S.nombre)}</h2><p class="muted">${esc(ancestria().nombre)}${ancestria().mixta?' ('+esc(ancestria().linaje)+')':''} · ${esc(PJ.comunidades[S.com][0])} · ${esc(nac.name)} · ${dios?esc(dios.name)+' ('+esc(dios.domain)+')':''}</p>
 <p><b>${esc(S.clase)}</b> — ${esc(PJ.subes[S.sub]||S.sub)} · Nivel <b>${S.nivel}</b></p></div>
-<div class="btns"><button class="btn" id="b-subir" ${S.nivel>=10?'disabled':''}>▲ Subir de nivel</button> <button class="btn s" id="b-nuevo">Nuevo personaje</button></div></div>
+<div class="btns"><button class="btn" id="b-subir" ${S.nivel>=10?'disabled':''}>▲ Subir de nivel</button> <button class="btn" id="b-pdf">⬇ Descargar PDF</button> <button class="btn s" id="b-nuevo">Nuevo personaje</button></div></div>
 <div class="traits">${PJ.rasgos.map((r,i)=>`<div class="tr"><label>${r}</label><b>${fmt(tr[i])}</b><small>${PJ.verbos[i].join(' · ')}</small></div>`).join('')}</div>
 <div class="box stats">Evasión <b>${s.eva}</b> · Armadura <b>${s.score}</b> · Umbrales <b>${s.menor}/${s.mayor}</b> · Competencia <b>${s.comp}</b></div>
 <div class="grid3"><div class="box"><b>Puntos de Golpe</b><div>${marks(0,s.pg,'')}</div></div>
@@ -324,6 +342,7 @@ function enlazar(){
   const ue=$('#u-exp'); if(ue)ue.oninput=()=>{S.up.expNueva=ue.value;save()};
   const uo=$('#u-ok'); if(uo)uo.onclick=()=>{aplicarSubida();render();window.scrollTo(0,0)};
   const un=$('#u-no'); if(un)un.onclick=()=>{S.up=null;render()};
+  const pf=$('#b-pdf'); if(pf)pf.onclick=()=>{const t=pf.textContent;pf.textContent='Generando…';pf.disabled=true;cargaJsPdf(()=>{try{window.FICHA_PDF(datosPdf())}catch(e){alert('No se pudo generar el PDF: '+e.message)}pf.textContent=t;pf.disabled=false},()=>{alert('No se pudo cargar el generador de PDF.');pf.textContent=t;pf.disabled=false})};
   const nu=$('#b-nuevo'); if(nu)nu.onclick=()=>{if(nu.dataset.ok){S=nuevo();paso=0;msg='';aviso='';render()}else{nu.textContent='¿Seguro? Pulsa otra vez';nu.dataset.ok=1}};
 }
 
