@@ -510,14 +510,18 @@ const pjRel=n=>/^Fe tradicional/.test(n)?n.replace(/ ·\s*/,' ').replace(/\s*\(.
 
 const PJ_COMKW={Seaborne:['costa','mar ','puerto','isla','archipielago','oceano','naval','maritim','golfo','bahia','delta','navegante','pesca'],Ridgeborne:['montan','cordillera','sierra','picos','altiplano','cumbre','acantilado','meseta','risco','cima'],Wildborne:['bosque','selva','jungla','pantano','taiga','manglar','arbol','druid'],Wanderborne:['nomad','horda','caravan','estepa','desierto','errante','trashum'],Underborne:['subterr','cueva','caverna','mina','tunel','bajo tierra'],Highborne:['imperio','reino','monarqu','noble','corte ','principe','dinastia','aristocr','reina','rey '],Loreborne:['academia','biblioteca','universidad','erudit','sabio','archivo','conocimiento','escuela','colegio','escriba'],Orderborne:['justicia','ley','ejercito','militar','teocr','templo','clero','dogma','disciplina','legion','inquisi','orden '],Slyborne:['gremio','comerci','mercad','contraband','pirata','ladron','mafia','banco','corsario','oro ']};
 const PJ_COMASC={Enano:{Underborne:2,Ridgeborne:1},Goblin:{Underborne:1.5},Fungril:{Underborne:1.5,Wildborne:1},Halfling:{Wanderborne:.5},Hada:{Wildborne:1.5},Firbolg:{Wildborne:1.5},Ribbet:{Seaborne:1,Wildborne:1},Galapa:{Seaborne:1.5},Simiah:{Wildborne:1.5},Fauno:{Wildborne:1.5},Drakona:{Ridgeborne:1.5},Infernis:{Slyborne:.5}};
-function pjCom(nat,asc){
+function pjComW(nat,asc){
   const s=norm([nat.name,nat.loc,nat.geo,nat.group,nat.govEth,nat.capital,nat.rel,nat.notes].join(' '))+' ';
   const w={},why={};
   Object.keys(PJ_COMKW).forEach(k=>{const h=PJ_COMKW[k].filter(q=>s.includes(q));why[k]=h;w[k]=.5+Math.min(h.length,3)+((PJ_COMASC[asc]||{})[k]||0)});
-  const tot=Object.values(w).reduce((a,b)=>a+b,0);let r=Math.random()*tot,id=Object.keys(w)[0];
+  return {w,why,tot:Object.values(w).reduce((a,b)=>a+b,0)};
+}
+function pjCom(nat,asc){
+  const {w,tot}=pjComW(nat,asc);let r=Math.random()*tot,id=Object.keys(w)[0];
   for(const k in w){r-=w[k];if(r<=0){id=k;break}}
   return {id,prob:w[id]/tot};
 }
+window.pjComW=pjComW;window.pjET=PJ_ET;window.pjRaros=PJ_RAROS;window.pjNorm=norm;
 function pjGen(C,fix){
   fix=fix||{};
   const rnd=Math.random, pick=a=>a[Math.floor(rnd()*a.length)];
@@ -696,7 +700,7 @@ function route(){
   else if(window.EXTRA&&typeof window.EXTRA[a]==='function'){const X=window.EXTRA[a];v=X(b);after=X.after?()=>X.after(b):null}
   else v=notFound();
   main.innerHTML=v; if(after) after();
-  $$('nav a').forEach(x=>x.classList.toggle('on',x.dataset.r===a||(x.dataset.r==='herramientas'&&['personaje','ficha','nombres','buscar','cronologia','relaciones','equipo'].includes(a))));
+  $$('nav a').forEach(x=>x.classList.toggle('on',x.dataset.r===a||(x.dataset.r==='herramientas'&&['personaje','ficha','nombres','buscar','cronologia','relaciones','equipo','origen'].includes(a))));
   $('nav').classList.remove('open'); $('.burger').setAttribute('aria-expanded','false');
   window.scrollTo(0,0); if(a==='religion'&&!b&&godBack&&godLast){const el=document.querySelector('.god[data-id="'+godLast+'"]'); if(el) el.scrollIntoView({block:'center'});} godBack=(a==='religion'&&!!b); main.focus({preventScroll:true});
   document.title=(a?(({mundo:'El Mundo',religion:'Religión',pueblos:'Pueblos',naciones:'Naciones',mapa:'Mapa',historia:'Historia',personaje:'Personaje',...((window.EXTRA||{}).titles||{})}[a]||'')+' · '):'')+'La Barrera de Eryndor';
