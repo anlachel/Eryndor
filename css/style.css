@@ -92,8 +92,8 @@ button.btn:hover{border-color:var(--gold)}
   body{font-size:17px}
   .hero,.sim,.two{grid-template-columns:1fr}
   .burger{display:block}
-  nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:var(--bg);padding:.6rem 1rem;border-bottom:1px solid var(--line)}
-  nav.open{display:flex}
+  .top nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:var(--bg);padding:.6rem 1rem;border-bottom:1px solid var(--line)}
+  .top nav.open{display:flex}
 }
 @media (prefers-reduced-motion:reduce){.orb,.barrier-ring{animation:none}html{scroll-behavior:auto}}
 
@@ -283,3 +283,4 @@ mark{background:#ffd27a;color:#111;border-radius:3px;padding:0 .1em}
 .org-b{display:block;background:rgba(255,255,255,.08);border-radius:4px;height:10px;overflow:hidden}.org-b u{display:block;height:100%;background:var(--accent,#a98bff);text-decoration:none}
 .org-f b{text-align:right}
 .org-f{cursor:pointer;padding:.15rem .3rem;border-radius:6px}.org-f:hover{background:rgba(255,255,255,.06)}.org-f.sel{background:rgba(169,139,255,.18);outline:1px solid var(--accent,#a98bff)}.org-f a{text-decoration:none;opacity:.7}
+main dd,main li,main p,main td{overflow-wrap:break-word}main dd{min-width:0}
