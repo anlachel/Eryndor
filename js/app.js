@@ -700,7 +700,7 @@ function route(){
   else if(window.EXTRA&&typeof window.EXTRA[a]==='function'){const X=window.EXTRA[a];v=X(b);after=X.after?()=>X.after(b):null}
   else v=notFound();
   main.innerHTML=v; if(after) after();
-  $$('nav a').forEach(x=>x.classList.toggle('on',x.dataset.r===a||(x.dataset.r==='herramientas'&&['personaje','ficha','nombres','buscar','cronologia','relaciones','equipo','origen'].includes(a))));
+  $$('nav a').forEach(x=>x.classList.toggle('on',x.dataset.r===a||(x.dataset.r==='herramientas'&&['personaje','ficha','nombres','buscar','cronologia','relaciones','equipo','origen','cuaderno'].includes(a))));
   $('nav').classList.remove('open'); $('.burger').setAttribute('aria-expanded','false');
   window.scrollTo(0,0); if(a==='religion'&&!b&&godBack&&godLast){const el=document.querySelector('.god[data-id="'+godLast+'"]'); if(el) el.scrollIntoView({block:'center'});} godBack=(a==='religion'&&!!b); main.focus({preventScroll:true});
   document.title=(a?(({mundo:'El Mundo',religion:'Religión',pueblos:'Pueblos',naciones:'Naciones',mapa:'Mapa',historia:'Historia',personaje:'Personaje',...((window.EXTRA||{}).titles||{})}[a]||'')+' · '):'')+'La Barrera de Eryndor';

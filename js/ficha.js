@@ -20,7 +20,9 @@ let S=nuevo(), paso=0, msg='', aviso='';
 function nuevo(){return {paso:0,nombre:'',nacion:'',dios:'',asc:'',mix:{on:false,a:'',b:'',nombre:''},com:'',clase:'',sub:'',rasgos:[null,null,null,null,null,null],
   arma:'',arma2:'',armadura:'',exp:['',''],expB:[0,0],bono:[0,0,0,0,0,0],marcas:[false,false,false,false,false,false],pgB:0,estB:0,evaB:0,compB:0,extraDom:0,subCards:[],uso:{},up:null,nivel:1,cartas:[],equipo:[],vault:[],estres:0,descanso:false,creada:false}}
 function load(){try{const j=localStorage.getItem(KEY);if(!j)return null;const o=JSON.parse(j);const d=nuevo();Object.keys(d).forEach(k=>{if(o[k]===undefined)o[k]=d[k]});return o}catch(e){return null}}
-function save(){S.paso=paso;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let firmaUlt='';
+const firma=()=>JSON.stringify(S,(k,v)=>(k==='ts'||k==='paso')?undefined:v);
+function save(){S.paso=paso;const f=firma();const cambio=firmaUlt!==''&&f!==firmaUlt;firmaUlt=f;if(cambio)S.ts=Date.now();const aj=window.NUBE&&NUBE.ajena;if(!aj){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}if(cambio&&window.NUBE)NUBE.guardaFicha(S)}
 
 const K=()=>S.clase?PJ.clases[S.clase]:null;
 const doms=()=>K()?K().dom:[];
@@ -306,7 +308,7 @@ function render(){
 function enlazar(){
   const root=$('#fch-app');
   root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{paso=+b.dataset.go;msg='';render();window.scrollTo(0,0)});
-  const us=$('#b-usar-sorteo'); if(us)us.onclick=()=>{S=window._fichaNueva;window._fichaNueva=null;paso=0;aviso='tomado';render()};
+  const us=$('#b-usar-sorteo'); if(us)us.onclick=()=>{if(window.NUBE)NUBE.olvidaActual();S=window._fichaNueva;window._fichaNueva=null;paso=0;aviso='tomado';render()};
   const sg=$('#b-seguir'); if(sg)sg.onclick=()=>{window._fichaNueva=null;aviso='';render()};
   const mx=$('#f-mix'); if(mx)mx.onchange=()=>{S.mix.on=mx.checked;if(S.mix.on&&!S.mix.a&&S.asc)S.mix.a=S.asc;if(!S.mix.on&&S.mix.a)S.asc=S.mix.a;render()};
   const ma=$('#f-mixa'); if(ma)ma.onchange=()=>{S.mix.a=ma.value;if(S.mix.b===S.mix.a)S.mix.b='';S.asc=S.mix.a;render()};
@@ -343,7 +345,7 @@ function enlazar(){
   const uo=$('#u-ok'); if(uo)uo.onclick=()=>{aplicarSubida();render();window.scrollTo(0,0)};
   const un=$('#u-no'); if(un)un.onclick=()=>{S.up=null;render()};
   const pf=$('#b-pdf'); if(pf)pf.onclick=()=>{const t=pf.textContent;pf.textContent='Generando…';pf.disabled=true;cargaJsPdf(()=>{try{window.FICHA_PDF(datosPdf())}catch(e){alert('No se pudo generar el PDF: '+e.message)}pf.textContent=t;pf.disabled=false},()=>{alert('No se pudo cargar el generador de PDF.');pf.textContent=t;pf.disabled=false})};
-  const nu=$('#b-nuevo'); if(nu)nu.onclick=()=>{if(nu.dataset.ok){S=nuevo();paso=0;msg='';aviso='';render()}else{nu.textContent='¿Seguro? Pulsa otra vez';nu.dataset.ok=1}};
+  const nu=$('#b-nuevo'); if(nu)nu.onclick=()=>{if(nu.dataset.ok){if(window.NUBE)NUBE.olvidaActual();S=nuevo();paso=0;msg='';aviso='';render()}else{nu.textContent='¿Seguro? Pulsa otra vez';nu.dataset.ok=1}};
 }
 
 /* Datos del personaje sorteado en el generador (#/personaje) */
@@ -355,8 +357,34 @@ function desdeSorteo(x){
   (x.cartas||[]).forEach(c=>{const f=CARTAS.find(q=>q.domain_en===c[3]&&norm(q.name_en)===norm(c[0])); if(f&&!n.cartas.includes(f.id)){n.cartas.push(f.id);n.equipo.push(f.id)}});
   return n;
 }
+function completa(o){const d=nuevo();Object.keys(d).forEach(k=>{if(o[k]===undefined)o[k]=d[k]});return o}
+let enSync=false,sorteoPend=false,oyenteSync=false;
+function sincroniza(sorteo){
+  if(!window.NUBE)return;
+  sorteoPend=sorteo;NUBE.sincronizada=false;NUBE.barra();
+  if(!oyenteSync){oyenteSync=true;NUBE.alCambiar(()=>{if(NUBE.user&&!NUBE.sincronizada&&$('#fch-app'))hazSync()})}
+  NUBE.init().then(hazSync);
+}
+async function hazSync(){
+  if(enSync||!NUBE.user||NUBE.sincronizada)return;enSync=true;
+  try{
+    let ab=null;try{ab=localStorage.getItem('nube_abrir')}catch(e){}
+    if(ab&&NUBE.rol==='master'){
+      const f=await NUBE.cargaFicha(ab);
+      if(f){const pj=(await NUBE.listaFichas().catch(()=>[])).find(x=>x.id===f.id);NUBE.ajena={id:f.id,jugador:pj?pj.jugador:''};NUBE.cola=null;S=completa(f.datos);firmaUlt='';paso=S.paso||0;msg='';aviso='';NUBE.barra();render();NUBE.sincronizada=true;return}
+      try{localStorage.removeItem('nube_abrir')}catch(e){}
+    }
+    if(sorteoPend){NUBE.idActual=null;NUBE.sincronizada=true;NUBE.guardaFicha(S);return}
+    const f=await NUBE.cargaFicha();const local=load();const lv=local&&(local.nombre||local.clase);
+    if(f){
+      const tc=(f.datos&&f.datos.ts)||0,tl=(local&&local.ts)||0;
+      if(!lv||tc>tl){NUBE.cola=null;S=completa(f.datos);firmaUlt='';paso=S.paso||0;msg='';aviso='';try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();NUBE.sincronizada=true}
+      else{NUBE.sincronizada=true;if(tl>tc)NUBE.guardaFicha(S);else if(NUBE.cola)NUBE.guardaFicha(NUBE.cola)}
+    }else{NUBE.sincronizada=true;if(lv)NUBE.guardaFicha(S)}
+  }finally{enSync=false}
+}
 window.FICHA={
-  vista:()=>'<p class="eyebrow">Para jugadores</p><h1>Ficha de personaje</h1><div class="fch" id="fch-app"><p class="muted">Cargando…</p></div><p class="muted fch-lic">Cartas de dominio: texto del manual básico de Daggerheart, traducido al español. Daggerheart © Darrington Press LLC; este contenido no está afiliado a Darrington Press.</p>',
+  vista:()=>'<p class="eyebrow">Para jugadores</p><h1>Ficha de personaje</h1><div id="nube-bar"></div><div class="fch" id="fch-app"><p class="muted">Cargando…</p></div><p class="muted fch-lic">Cartas de dominio: texto del manual básico de Daggerheart, traducido al español. Daggerheart © Darrington Press LLC; este contenido no está afiliado a Darrington Press.</p>',
   despues:()=>{
     Promise.all([fetch('data/cartas_es.json').then(r=>r.json()),fetch('data/subclases_es.json').then(r=>r.json())]).then(([j,sc])=>{
       SUBC=sc; CARTAS=j; cardById=Object.fromEntries(CARTAS.map(c=>[c.id,c]));
@@ -368,6 +396,7 @@ window.FICHA={
         else {S=nueva;paso=0;aviso='tomado'}
       } else {S=guardada||nuevo();paso=S.paso||0}
       render();
+      sincroniza(aviso==='tomado');
     }).catch(()=>{const a=$('#fch-app'); if(a)a.innerHTML='<p class="err">No se han podido cargar las cartas. Recarga la página.</p>'});
   },
   desdeSorteo
