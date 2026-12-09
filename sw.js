@@ -1,5 +1,5 @@
 // Service worker: guarda la web para poder leerla sin conexión.
-const CACHE='eryndor-v171';
+const CACHE='eryndor-v172';
 const ASSETS=['./','index.html','css/style.css','js/app.js','manifest.webmanifest','icons/icon.svg','icons/icon-192.png','icons/icon-512.png',
  'data/videos.js','data/mundo.js','data/historia.js','data/gods.js','data/pueblos.js','data/naciones.js','data/mapa.js','data/etiquetas.js','data/cargas.js','data/credos.js','data/gentilicios.js','data/economia.js','data/cultura.js','data/juego.js','data/personaje.js','data/heraldica.js','js/heraldica.js','js/extras.js','js/ficha.js','js/origen.js','js/ficha-pdf.js','js/nube.js','js/vendor/supabase.umd.js','js/cuaderno.js','js/vendor/jspdf.umd.min.js','js/equipo.js','data/monedas.js','data/master.enc.js','img/mapa-biomas.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});

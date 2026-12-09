@@ -51,7 +51,7 @@ views.home=()=>`
 ${video('inicio','Eryndor en pocos minutos')}
 <h2>Explora</h2>
 <div class="grid">
-  <a class="card" href="#/mundo"><span class="k">Cosmos</span><h3>El Mundo</h3><p>Zyralis, sus tres lunas, las mareas y la Triple Conjunción.</p></a>
+  <a class="card" href="#/mundo"><span class="k">Cosmos</span><h3>El Mundo</h3><p>Zyralis, sus tres lunas, las mareas, la Triple Conjunción y el calendario.</p></a>
   <a class="card" href="#/religion"><span class="k">${G.length} dioses conocidos</span><h3>Religión</h3><p>Orden, Caos y Elementos: los dioses que caminan entre los mortales.</p></a>
   <a class="card" href="#/pueblos"><span class="k">${P.length} pueblos</span><h3>Pueblos</h3><p>Humanos, elfos, enanos, orcos, goblins, katari, faerie, gigantes…</p></a>
   <a class="card" href="#/naciones"><span class="k">${N.length} estados</span><h3>Naciones</h3><p>Reinos, ducados, hordas y federaciones de Dirianur y Numaria.</p></a>
@@ -86,7 +86,15 @@ ${video('mundo','Zyralis y sus tres lunas')}
 </div>
 <h2>Mareas y costas</h2><div class="prose">${paras(window.MUNDO.mareas)}</div>
 <h2>La Triple Conjunción</h2><div class="prose"><p>${esc(window.MUNDO.conjuncion)}</p></div>
-${cultureBlock()}${juegoBlock()}`;
+${calendarioBlock()}${cultureBlock()}${juegoBlock()}`;
+function calendarioBlock(){
+  const C=window.MUNDO&&window.MUNDO.calendario; if(!C) return '';
+  const dl=a=>`<dl class="facts">${a.map(e=>`<dt>${esc(e[0])}</dt><dd>${esc(e[1])}</dd>`).join('')}</dl>`;
+  return `<h2>El calendario de Eryndor</h2><div class="prose">${paras(C.intro)}</div>
+<h3>El clima y las estaciones</h3><div class="prose"><p>${esc(C.climaIntro)}</p></div>${dl(C.clima)}
+<h3>Antes del Cómputo</h3><div class="prose"><p>${esc(C.antesIntro)}</p></div>${dl(C.antes)}
+<h3>El Acuerdo del Cómputo</h3><div class="prose"><p>${esc(C.acuerdo)}</p></div>`;
+}
 function juegoBlock(){
   const J=window.JUEGO; if(!J) return '';
   const P=window.PUEBLOS||[];

@@ -25,3 +25,81 @@ window.RELIGION={
   {name:"Anarion",domain:"Caos",moon:"Ruxo",text:"El agitador de pasiones y cambios. Desde Ruxo desafía el statu quo, inspirando tanto creatividad como destrucción."},
   {name:"Nexora",domain:"Elemental",moon:"Mixa",text:"El corazón pulsante de la naturaleza. Es la propia luna Mixa: alimenta la vida y conecta todo lo que existe."}]
 };
+
+window.MUNDO.calendario={
+ "intro": [
+  "Eryndor cuenta el tiempo con un único calendario común, el Cómputo de Yaltukur. El día dura 24 horas, como el nuestro. El año dura 368 días, tres más que el terrestre, y se divide en cuatro estaciones de 92 días: Brote (primavera), Estío (verano), Cosecha (otoño) e Invernía (invierno). Cada estación tiene tres meses, de 31, 31 y 30 días, que se nombran por su orden dentro de la estación («el tercer mes de la Cosecha»). Los años se cuentan desde la noche de la Barrera: el año actual es el 315 d.B. (después de la Barrera).",
+  "La semana dura cuatro días, el tiempo que tarda Mixa en dar tres vueltas a Zyralis; es la semana de los mercados, las guardias de puerto y los turnos de trabajo. Los templos de Kaelith celebran sus oficios cada dos vueltas de Luxia (cinco días) y los de Anarion cada tres de Ruxo (trece días). Como 260 días son exactamente 65 semanas, la Triple Conjunción cae siempre al comienzo de una semana. El año no es múltiplo de 260, así que la Conjunción recorre las estaciones: solo vuelve a caer el mismo día del año cada 65 años."
+ ],
+ "climaIntro": "Las estaciones no son iguales en todas partes. El mapa abarca desde unos 43° de latitud norte hasta unos 28° de latitud sur, así que el clima cambia mucho de norte a sur, y la altitud lo altera aún más.",
+ "clima": [
+  [
+   "Norte (templado y húmedo)",
+   "Costas de selva templada y bosques caducifolios, con cuatro estaciones bien marcadas. Inviernos fríos, con nevadas en las tierras altas; veranos suaves y lluvias abundantes en primavera y otoño."
+  ],
+  [
+   "Centro-norte (praderas y bosques templados)",
+   "Inviernos frescos y veranos cálidos, con lluvias repartidas y buenas cosechas de cereal. Es la franja de grandes llanuras y de caballerías."
+  ],
+  [
+   "Centro (sabana, praderas y desiertos)",
+   "El Estío es largo, seco y caluroso, y la Invernía fresca y seca. Las lluvias llegan en dos periodos breves, en el Brote y en la Cosecha. En los desiertos fríos las noches son heladas."
+  ],
+  [
+   "Sur (bosque estacional tropical, sabana y selva)",
+   "Calor casi constante y solo dos estaciones prácticas, la de lluvias y la seca. En las sabanas la estación lluviosa trae grandes tormentas eléctricas."
+  ],
+  [
+   "Montañas y altiplanos",
+   "Allí manda la altitud y no la latitud. Los macizos con glaciares y los altiplanos fríos del Khanato de Edorium y de los pueblos enanos tienen inviernos largos y veranos cortos aunque estén en latitudes templadas."
+  ],
+  [
+   "Federación de Cildan",
+   "A unos 29° de latitud norte, con tierras bajas y casi la mitad del territorio en la costa. Clima suave y húmedo, con bosque templado y selva templada. El Brote es templado y lluvioso (siembra); el Estío, cálido y húmedo, con días largos y tormentas de tarde (fruta y primera cosecha); la Cosecha sigue templada y con las lluvias de vuelta (la gran siega, ferias y fiestas); la Invernía es fresca y húmeda, con nieblas por la mañana, heladas ligeras muy raras y casi sin nieve. Llueve todo el año."
+  ]
+ ],
+ "antesIntro": "Antes de la Barrera cada pueblo medía el tiempo a su manera, ligado a lo que más le importaba.",
+ "antes": [
+  [
+   "Anor",
+   "Contaban los años por inviernos sobrevividos, y las estaciones por el trabajo del campo y de la guerra."
+  ],
+  [
+   "Dail",
+   "Medían el tiempo por las mareas y por las temporadas de navegación, con los meses de puerto cerrado marcados por las conjunciones."
+  ],
+  [
+   "Kaorianos",
+   "Calendario lunar de meses de Luxia y años contados por el reinado de cada emperador de Miroku."
+  ],
+  [
+   "Larthalas",
+   "Seguían la floración y la caída de las hojas de sus bosques; contaban por generaciones más que por años."
+  ],
+  [
+   "Kelaq",
+   "Contaban por ciclos de la copa de los árboles, y el Concilio del Silencio fijaba las fechas de los consejos por la llegada de las hojas nuevas."
+  ],
+  [
+   "Mozgur",
+   "Dividían el año en la marcha (campaña) y la invernada, y contaban por años de campaña desde la última gran incursión."
+  ],
+  [
+   "Halflings",
+   "Iban de cosecha en cosecha y de una fiesta de las Dos Suertes a la siguiente."
+  ],
+  [
+   "Phax",
+   "Contaban por la estación de tormentas de Timetus y por las mareas del Mar de Sangre."
+  ],
+  [
+   "Katari y Yundur",
+   "Los Katari por las lluvias y las crecidas de los ríos, y los Yundur por las migraciones de la estepa y los deshielos."
+  ],
+  [
+   "Edorianos y enanos",
+   "Los Edorianos por los pastos y los inviernos de la estepa, y los enanos por los turnos de forja y de mina, sin importar el cielo."
+  ]
+ ],
+ "acuerdo": "El calendario común nació en la cumbre de Yaltukur, unos cincuenta años antes de la Barrera. De los veintidós acuerdos preliminares, doce acabaron violados; el Acuerdo del Cómputo fue uno de los que nunca se rompieron. Era práctico y a nadie costaba nada: los puertos necesitaban fechas comunes para sus contratos, y los templos de Ramois, que elaboran las tablas del Gran Ciclo de Mareas, necesitaban un cómputo que todos entendieran. Los templos de Dus, guardianes de la memoria, se encargaron de conservar el cómputo patrón. Cuando llegó la Barrera, empezaron a contar los años desde aquella noche, y desde entonces se dice «año tantos d.B.». Cada pueblo conserva sus fiestas y su forma antigua de contar, que se usan en lo local y en lo religioso."
+};
