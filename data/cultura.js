@@ -103,7 +103,7 @@ window.CULTURA={
 "gremio": "Cancillería de Escribas de Dus"
 }
 },
-"monedas": "Ningún estado tiene el monopolio de la moneda: cada pueblo acuña o usa la suya (el siclo Dail, el koban Kaoriano, la libra Anor, el dinar Yundur…), y las casas de cambio y los bancos de Glomia, Simberia y Orkugi son los que fijan sus equivalencias. Los Mozgur funden colmillos de bronce y los pesan, y los Kolvorn usan piezas de latón selladas por sus gremios.",
+"monedas": "Ningún estado tiene el monopolio de la moneda: cada pueblo acuña o usa la suya (el siclo Dail, el koban Kaoriano, la libra Anor, el dinar Yundur…), y los mercaderes y comerciantes, sobre todo los de Glomia, Simberia y Orkugi, son los que fijan sus equivalencias. Los Mozgur funden colmillos de bronce y los pesan, y los Kolvorn usan piezas de latón selladas por sus gremios.",
 "lenguas": "Cada pueblo habla su lengua, pero en los puertos y las ferias se entiende una lengua franca de comercio, mezcla de términos Dail, Yundur y Kaorianos. Los templos de Dus conservan archivos en las lenguas más antiguas, y el Edoriano imperial se conserva como lengua de los eruditos aunque ya casi nadie lo hable en la calle.",
 "gremios": [
 [
